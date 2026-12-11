@@ -38,14 +38,25 @@ func _ready() -> void:
 	shape.position.y = 0.35
 	add_child(shape)
 
-	var refs := ModelKit.creature()
-	_model = refs["root"]
+	# Blender-authored model: the wrapper carries facing, the body wrapper
+	# carries bob/squash so the sleep animation never fights the base scale.
+	_model = Node3D.new()
+	_model.name = "Model"
 	_model.rotation.y = PI
-	_model.scale = Vector3.ONE * 1.15
 	add_child(_model)
-	_body = refs["body"]
-	_core = refs["core"]
-	_light = refs["light"]
+	_body = Node3D.new()
+	_body.name = "Body"
+	_model.add_child(_body)
+	var visual := AssetLibrary.farfalho()
+	visual.scale = Vector3.ONE * 0.78
+	_body.add_child(visual)
+	_light = OmniLight3D.new()
+	_light.name = "CoreLight"
+	_light.position = Vector3(0, 0.3, -0.26)
+	_light.light_color = Color(1.0, 0.68, 0.34)
+	_light.light_energy = 0.6
+	_light.omni_range = 2.2
+	_body.add_child(_light)
 
 	_interact = CreatureInteractable.new()
 	_interact.name = "Interact"

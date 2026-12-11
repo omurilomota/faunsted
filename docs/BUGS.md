@@ -1,0 +1,68 @@
+# BUGS — Registro de bugs
+
+Status possíveis: ABERTO · INVESTIGANDO · CORRIGIDO · AGUARDANDO TESTE ·
+REABERTO · NÃO REPRODUZIDO · ADIADO.
+
+## BUG-001 — Copa da árvore lia como "balões" sobre o tronco
+- Data: 2026-12-11 · Categoria: arte/modelagem · Gravidade: média
+- Ambiente: Blender 5.0.1 headless, preview Cycles.
+- Esperado: copa com silhueta de folhagem.
+- Observado: poucas massas lisas grandes dominavam a silhueta; cartões de
+  folha afundados/escuros não apareciam.
+- Causa: clusters grandes demais, subdivisão alta, textura escura, cartões a
+  0.92× do raio (dentro da massa).
+- Correção: mais clusters menores (subdiv 1), cartões a 1.04× do raio, textura
+  de folha mais clara. Arquivo: `build_nature.py` (`build_tree`).
+- Regressão: preview `preview_tree.png` + `shot_forest.png`. Status: **CORRIGIDO**.
+
+## BUG-002 — Samambaia lia como tiras empilhadas
+- Data: 2026-12-11 · Categoria: arte/modelagem · Gravidade: média
+- Observado: cada fronde parecia uma pilha de cartões idênticos.
+- Causa: textura única repetida por cartão, sem continuidade ao longo da fronde.
+- Correção: textura de fronde dedicada (`fern_frond.png`) em lâmina contínua
+  com UV ao longo do comprimento; caules em tubo.
+- Regressão: `preview_fern.png`. Status: **CORRIGIDO**.
+
+## BUG-003 — Rocha virou bloco verde ("ilha flutuante")
+- Data: 2026-12-11 · Categoria: arte/modelagem · Gravidade: média
+- Observado: tampa de musgo flutuante cobria quase toda a rocha; facetas em
+  lâmina (subdiv 1 + ruído alto).
+- Correção: esfera subdiv 2 com ruído moderado; musgo apenas em faces com
+  normal.z > 0.66 e altura > 0.66r, cor mais escura; pedra menor encostada.
+- Regressão: `preview_rock.png`. Status: **CORRIGIDO**.
+
+## BUG-004 — Cabeça do machado lia como placa quadrada
+- Data: 2026-12-11 · Categoria: arte/modelagem · Gravidade: média
+- Observado: wedge reto via de frente parecia chapa com bloco central.
+- Causa: perfil em caixa (8 vértices), sem varredura nem fio de corte.
+- Correção: perfil varrido extrudado em Y afinando até 0.007 no fio, placas
+  de bochecha escuras dos dois lados.
+- Regressão: `preview_axe.png`. Status: **CORRIGIDO**.
+
+## BUG-005 — "Node not found: CabinRoof" na cutaway da cabana
+- Data: 2026-12-11 · Categoria: integração Godot · Gravidade: alta
+- Passos: abrir o jogo; `_process` da vila busca o nó do telhado.
+- Observado: erro no log; telhado nunca esconderia (cutaway quebrado).
+- Causa: a importação glTF aninha os meshes sob um nó intermediário; busca
+  direta `get_node("CabinRoof")` falha (confirmado com script de debug:
+  `find_child` recursivo encontra).
+- Correção: `root.find_child("CabinRoof", true, false)` em `_build_cabin`.
+- Regressão: smoke 40/40 + `shot_house.png` (interior visível com telhado
+  oculto). Status: **CORRIGIDO**.
+
+## BUG-006 — Smoke travava logo após adicionar assets `.glb`
+- Data: 2026-12-11 · Categoria: integração Godot · Gravidade: alta
+- Observado: processo headless nunca terminava; log parado.
+- Causa: novos `.glb` sem importação (sem `.import`) e classe global
+  `AssetLibrary` ainda não registrada — cenas/scripts falhavam e o loop
+  principal não encerrava no modo smoke.
+- Correção: `godot --headless --editor --path . --import --quit` após gerar
+  assets; ver ERR-003. Status: **CORRIGIDO** (procedimento documentado).
+
+## BUG-007 — Árvores de coleta sumiram da cena (regressão de edição)
+- Data: 2026-12-11 · Categoria: código · Gravidade: alta
+- Observado: durante a integração, um `str_replace` removeu `add_child(tree)`
+  dos pontos de madeira; as 8 árvores coletáveis não entrariam na cena.
+- Detecção: revisão por `code_search` antes do teste final (sem evidência de
+  execução com o erro em produção — corrigido antes do smoke final).
+- Correção: restaurar `add_child(tree)`. Status: **CORRIGIDO**.

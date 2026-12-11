@@ -1,0 +1,31 @@
+# SESSION_LOG — Diário de sessões
+
+Datas ISO; horário America/Sao_Paulo.
+
+## 2026-12-11 — Auditoria + pipeline Blender + integração + documentação
+- Branch: `prototype-3d` · Commit inicial: `ba4d079`.
+- Objetivo: executar a primeira entrega do Master Prompt (auditoria de 12
+  itens + primeira evolução concreta de arte no Blender integrada à Godot,
+  com evidências visuais e documentação permanente).
+- Investigações: estado do repo e testes; viabilidade Blender headless
+  (5.0.1); previews Cycles; importação glTF na Godot.
+- Mudanças:
+  - Criada a pipeline em `source_assets/blender/` (blib + 3 geradores) e
+    gerados árvore, rocha, samambaia, arbusto, cabana, machado e Farfalho
+    (`.blend` + `.glb` + previews + 2 texturas procedurais).
+  - Integração: `scripts/art/asset_library.gd`; `village.gd` (cabana,
+    natureza Blender, samambaias, machado na varanda); `farfalho.gd`
+    (modelo novo com wrappers de animação).
+  - Documentação completa em `docs/` (auditoria de 12 itens, decisões, bugs,
+    erros, assets, áudio, roadmap, playtests, logs) e capturas `tests3d/`
+    atualizadas.
+- Testes: import Godot (exit 0); smoke **40/40** exit 0 sem SCRIPT ERROR;
+  `--shot` regenerou 7 capturas e a inspeção confirmou a integração.
+  Desempenho com assets novos **não** re-medido nesta sessão (pendente).
+- Erros relevantes: ERR-001..006; bugs BUG-001..007 (todos corrigidos).
+- Pendências: personagens rigados; prédios restantes; LODs/_texturas de
+  material; machado equipável; áudio original; medição de performance;
+  playtest humano (registrar em PLAYTESTS).
+- Commit final: registrado no corpo da mensagem de encerramento da sessão.
+- Próximo passo: Fase D — vertical slice de qualidade (personagens em
+  Blender com rig, prédios restantes, re-medir FPS/draw calls).

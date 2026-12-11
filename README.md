@@ -201,7 +201,7 @@ O protótipo 2D mantém seu próprio teste: `godot --headless --path prototype-2
 - **Sem persistência.** Fechar o jogo reinicia o dia; não há save/load.
 - **Sem combate.** A crise é social e ambiental, não violenta.
 - **Sem navmesh.** NPCs usam waypoints; em trajetos longos podem contornar obstáculos de forma simples.
-- **Arte de blockout.** Modelos são procedurais e estilizados, feitos para validar silhueta, paleta e composição — não são arte final.
+- **Arte em evolução.** Natureza (árvores, rochas, arbustos, samambaias), cabana, machado e Farfalho já são assets Blender (`.blend` em `source_assets/blender/` → `.glb`); personagens, NPCs e prédios secundários ainda são blockout procedural — ver `docs/ASSET_REGISTER.md` e `docs/AUDIT_2026-12-11.md`.
 - **Animação procedural**, sem clipes esqueléticos ou *blend trees*.
 - **Interiores limitados** a casa, mercearia e oficina; as demais casas são fachadas.
 - **Equipamentos parcialmente implementados**: a mochila amplia o inventário; casaco e botas existem como dados, sem efeito ainda.
@@ -213,7 +213,12 @@ O protótipo 2D mantém seu próprio teste: `godot --headless --path prototype-2
 
 ## 8. Assets e licenças
 
-**Nenhum asset externo.** Toda a arte 3D é gerada em código por `scripts/art/model_kit.gd` (casas, móveis, árvores, props, personagens, criatura), o terreno por `scripts/world/terrain.gd` e todo o áudio por `scripts/systems/audio_system.gd`. O ícone é um SVG original. Não há texturas, modelos, fontes ou sons de terceiros, portanto não há licenças de terceiros a registrar.
+**Produção própria, sem assets de terceiros.** A arte tem duas camadas:
+
+- **Pipeline Blender** (`source_assets/blender/`): scripts `blib.py`, `build_nature.py`, `build_character.py`, `build_house.py` geram os `.blend` fonte e os `.glb` em `assets/models/` (árvore temperada, rocha, samambaia, arbusto, cabana, machado, Farfalho), com texturas procedurais em `assets/textures/nature/`. Para adicionar um asset novo: gerar o `.glb` e rodar `godot --headless --editor --path . --import --quit` antes de executar o jogo.
+- **Blockout procedural** (`scripts/art/model_kit.gd`): usado ainda em personagens, NPCs, prédios secundários, móveis e props; terreno em `scripts/world/terrain.gd`; áudio sintetizado em runtime em `scripts/systems/audio_system.gd`. O ícone é um SVG original.
+
+Registro completo de assets, decisões, bugs e erros: pasta `docs/` (`ASSET_REGISTER.md`, `DECISIONS.md`, `BUGS.md`, `ERRORS_AND_WARNINGS.md`, `AUDIT_2026-12-11.md`).
 
 ---
 

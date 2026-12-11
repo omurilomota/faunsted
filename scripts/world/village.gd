@@ -46,19 +46,64 @@ func _build_terrain() -> void:
 func _build_buildings() -> void:
 	for entry in VillageLayout.BUILDINGS:
 		var pos: Vector3 = entry["pos"]
-		var house := ModelKit.house({
-			"width": entry["width"],
-			"depth": entry["depth"],
-			"kind": entry["kind"],
-			"wall_color": Color(str(entry["wall"])),
-			"roof_color": Color(str(entry["roof"])),
-			"porch": entry["kind"] != "simple",
-		})
+		var kind := str(entry["kind"])
+		var house: Node3D
+		if kind == "home":
+			house = _build_cabin(entry)
+		else:
+			house = ModelKit.house({
+				"width": entry["width"],
+				"depth": entry["depth"],
+				"kind": entry["kind"],
+				"wall_color": Color(str(entry["wall"])),
+				"roof_color": Color(str(entry["roof"])),
+				"porch": kind != "simple",
+			})
 		house.name = str(entry["id"])
 		house.position = Vector3(pos.x, terrain.height_at(pos.x, pos.z), pos.z)
 		house.rotation_degrees.y = float(entry["rot"])
 		add_child(house)
 		houses.append(house)
+
+
+## The player's cabin is authored in Blender and exported as two nodes
+## (CabinShell, CabinRoof) so the cutaway still hides only the roof. The
+## interior uses the same furniture kit as the other buildings.
+func _build_cabin(entry: Dictionary) -> Node3D:
+	var width: float = entry["width"]
+	var depth: float = entry["depth"]
+	var height := 2.7
+	var root := AssetLibrary.cabin()
+
+	var furniture := Node3D.new()
+	furniture.name = "Furniture"
+	root.add_child(furniture)
+	ModelKit._furnish(furniture, width, depth)
+
+	var door_width := 1.25
+	var side_width := (width - door_width) * 0.5
+	ModelKit.add_box_collider(root, Vector3(width, height, 0.18),
+		Vector3(0, height * 0.5, -depth * 0.5))
+	ModelKit.add_box_collider(root, Vector3(0.18, height, depth),
+		Vector3(-width * 0.5, height * 0.5, 0))
+	ModelKit.add_box_collider(root, Vector3(0.18, height, depth),
+		Vector3(width * 0.5, height * 0.5, 0))
+	ModelKit.add_box_collider(root, Vector3(side_width, height, 0.18),
+		Vector3(-(door_width * 0.5 + side_width * 0.5), height * 0.5, depth * 0.5))
+	ModelKit.add_box_collider(root, Vector3(side_width, height, 0.18),
+		Vector3(door_width * 0.5 + side_width * 0.5, height * 0.5, depth * 0.5))
+
+	# The first tool from the Blender set, leaning by the porch.
+	var axe := AssetLibrary.axe()
+	axe.position = Vector3(2.35, 0.14, depth * 0.5 + 0.14)
+	axe.rotation_degrees = Vector3(0, 18, 0)
+	root.add_child(axe)
+
+	root.set_meta("roof", root.find_child("CabinRoof", true, false))
+	root.set_meta("interior", Rect2(-width * 0.5 + 0.35, -depth * 0.5 + 0.35,
+		width - 0.7, depth - 0.7))
+	root.set_meta("door_local", Vector3(0, 0, depth * 0.5))
+	return root
 
 
 func _build_plaza() -> void:
@@ -260,14 +305,9 @@ func _build_nature() -> void:
 		if Vector2(x - VillageLayout.DEN.x, z - VillageLayout.DEN.z).length() < 9.0:
 			continue
 		var y := terrain.height_at(x, z)
-		var node: Node3D
-		if _rng.randf() < 0.45:
-			node = ModelKit.pine(_rng, _rng.randf_range(0.85, 1.25))
-		else:
-			node = ModelKit.tree(_rng, _rng.randf_range(0.85, 1.2))
+		var node := AssetLibrary.tree(_rng.randf_range(0.85, 1.25))
 		node.position = Vector3(x, y, z)
 		node.rotation_degrees.y = _rng.randf_range(0, 360)
-		ModelKit.limit_visibility(node, 95.0)
 		add_child(node)
 		placed += 1
 
@@ -280,10 +320,9 @@ func _build_nature() -> void:
 		var z := _rng.randf_range(-30.0, 34.0)
 		if not VillageLayout.is_clear(x, z, 3.5):
 			continue
-		var node := ModelKit.tree(_rng, _rng.randf_range(0.8, 1.1))
+		var node := AssetLibrary.tree(_rng.randf_range(0.8, 1.1))
 		node.position = Vector3(x, terrain.height_at(x, z), z)
 		node.rotation_degrees.y = _rng.randf_range(0, 360)
-		ModelKit.limit_visibility(node, 95.0)
 		add_child(node)
 		placed += 1
 
@@ -293,39 +332,51 @@ func _build_nature() -> void:
 		var z := _rng.randf_range(-56.0, 34.0)
 		if not VillageLayout.is_clear(x, z, 0.6):
 			continue
-		var bush := ModelKit.bush(_rng)
+		var bush := AssetLibrary.bush(_rng.randf_range(0.8, 1.2))
 		bush.position = Vector3(x, terrain.height_at(x, z), z)
+		bush.rotation_degrees.y = _rng.randf_range(0, 360)
 		add_child(bush)
 	for i in range(34):
 		var x := _rng.randf_range(-50.0, 50.0)
 		var z := _rng.randf_range(-58.0, 36.0)
 		if not VillageLayout.is_clear(x, z, 0.4):
 			continue
-		var rock := ModelKit.rock(_rng, _rng.randf_range(0.7, 1.3))
+		var rock := AssetLibrary.rock(_rng.randf_range(0.7, 1.3))
 		rock.position = Vector3(x, terrain.height_at(x, z), z)
 		rock.rotation_degrees.y = _rng.randf_range(0, 360)
 		add_child(rock)
+
+	# Ferns give the forest floor a second layer of detail under the canopy.
+	for i in range(90):
+		var x := _rng.randf_range(-50.0, 50.0)
+		var z := _rng.randf_range(-60.0, -24.0)
+		if not VillageLayout.is_clear(x, z, 0.4):
+			continue
+		var fern := AssetLibrary.fern(_rng.randf_range(0.8, 1.35))
+		fern.position = Vector3(x, terrain.height_at(x, z), z)
+		fern.rotation_degrees.y = _rng.randf_range(0, 360)
+		add_child(fern)
 
 	# Gatherable nodes along the forest path and around the village.
 	var wood_spots := [Vector3(-3.4, 0, -12), Vector3(3.6, 0, -16), Vector3(-4.2, 0, -22),
 		Vector3(4.4, 0, -26), Vector3(-3.8, 0, -33), Vector3(3.2, 0, -38),
 		Vector3(-6.0, 0, 4.0), Vector3(8.0, 0, -8.0)]
 	for spot in wood_spots:
-		var tree := ModelKit.tree(_rng, 1.05)
+		var tree := AssetLibrary.tree(1.05)
 		tree.position = Vector3(spot.x, terrain.height_at(spot.x, spot.z), spot.z)
 		add_child(tree)
 		_attach_resource(tree, "wood", 2, 3, Vector3(0, 1.2, 0))
 	var berry_spots := [Vector3(-5.0, 0, -18), Vector3(5.5, 0, -20), Vector3(-6.5, 0, -30),
 		Vector3(6.0, 0, -34), Vector3(-8.0, 0, 8.0), Vector3(9.0, 0, 12.0)]
 	for spot in berry_spots:
-		var bush := ModelKit.bush(_rng)
+		var bush := AssetLibrary.bush(1.0)
 		bush.position = Vector3(spot.x, terrain.height_at(spot.x, spot.z), spot.z)
 		add_child(bush)
 		_attach_resource(bush, "berry", 2, 2, Vector3(0, 0.5, 0))
 	var stone_spots := [Vector3(-9.0, 0, -6.0), Vector3(10.0, 0, -12.0), Vector3(-11.0, 0, 14.0),
 		Vector3(12.0, 0, 18.0), Vector3(0.0, 0, -36.0)]
 	for spot in stone_spots:
-		var rock := ModelKit.rock(_rng, 1.1)
+		var rock := AssetLibrary.rock(1.1)
 		rock.position = Vector3(spot.x, terrain.height_at(spot.x, spot.z), spot.z)
 		add_child(rock)
 		_attach_resource(rock, "stone", 2, 3, Vector3(0, 0.8, 0))
