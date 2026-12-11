@@ -1,0 +1,12 @@
+# Godot 4 import cache and editor state
+.godot/
+*.translation
+
+# Build artifacts
+export/
+build/
+*.import.bak
+
+# OS noise
+Thumbs.db
+.DS_Store
