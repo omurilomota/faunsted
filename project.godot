@@ -121,6 +121,7 @@ debug_event={
 [physics]
 
 3d/default_gravity=18.0
+common/physics_interpolation=true
 
 [rendering]
 

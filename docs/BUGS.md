@@ -66,3 +66,18 @@ REABERTO · NÃO REPRODUZIDO · ADIADO.
 - Detecção: revisão por `code_search` antes do teste final (sem evidência de
   execução com o erro em produção — corrigido antes do smoke final).
 - Correção: restaurar `add_child(tree)`. Status: **CORRIGIDO**.
+
+## BUG-008 — Glitch/jitter do personagem e da câmera ao andar
+- Data: 2026-12-11 · Categoria: integração Godot/movimento · Gravidade: média
+- Observado: personagem "travando"/glitching ao andar (não travava de fato —
+  tremor visual ao mover).
+- Causa provável: `CameraRig._process` (por frame de render) seguindo um
+  jogador que move em `_physics_process` (60 Hz fixo) sem interpolação de
+  física — dessincronia render/física; agravada por `floor_snap_length`
+  curto padrão em declives/degraus.
+- Correção: follow/suavização da câmera movidos para `_physics_process`;
+  `common/physics_interpolation=true` em `project.godot`; `floor_snap_length`
+  dinâmico no jogador (0.6 no chão, 0.0 no ar) em `player_3d.gd`.
+- Verificação: import headless exit 0; smoke 40/40; `--shot` regenerado sem
+  erro de script. Status: **CORRIGIDO** (revisão visual por vídeo pendente no
+  lote de gameplay; não declarar FPS novo sem rodar `--perf`).

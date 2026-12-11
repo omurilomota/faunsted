@@ -18,6 +18,8 @@ classes). Sem isso, o jogo headless trava (ver ERRORS ERR-003/BUG-006).
 | Axe | ferramenta | Blender (perfil varrido, cabo curvo) | `axe.blend`, `build_character.py` | `assets/models/tools/axe.glb` | Integrado (apoiado na varanda da cabana; versão equipável é proposta) |
 | Farfalho | criatura | Blender (massas orgânicas, núcleo emissivo) | `farfalho.blend`, `build_character.py` | `assets/models/creatures/farfalho.glb` | Integrado (modelo da criatura; animação squash/bob por código) |
 
+| Well/Bench/Lamp_Post/Notice_Board | props da praça | Blender 5.0.1 (bmesh, `build_plaza.py`) | `well.blend`, `bench.blend`, `lamp_post.blend`, `notice_board.blend` | `assets/models/plaza/*.glb` | Integrado (v0.5; colisores equivalentes + vidro do lampião via material compartilhado) |
+
 ## Texturas
 
 | Nome | Origem | Arquivo | Uso |
@@ -31,9 +33,9 @@ Nota: a importação do Godot também extrai cópias `assets/models/nature/
 ## Previews (evidência visual, Cycles CPU)
 
 `source_assets/blender/preview_tree.png`, `preview_rock.png`, `preview_fern.png`,
-`preview_bush.png`, `preview_cabin.png`, `preview_farfalho.png`, `preview_axe.png`.
+`preview_bush.png`, `preview_cabin.png`, `preview_farfalho.png`, `preview_axe.png`, `preview_well.png`, `preview_bench.png`, `preview_lamp_post.png`, `preview_notice_board.png` (v0.5).
 
 ## Ainda procedurais (blockout consciente)
 
 Personagem do jogador, NPCs, mercearia, oficina, casas simples, poço, cercas,
-móveis: `scripts/art/model_kit.gd`. Migração gradual planejada (ver ROADMAP).
+móveis restantes: `scripts/art/model_kit.gd`. Migração gradual planejada (ver ROADMAP). (Na v0.5, poço/banco/lampião/quadro da praça migraram para Blender.)

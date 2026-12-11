@@ -101,3 +101,57 @@ Ver `BUGS.md` (todos corrigidos) e `ERRORS_AND_WARNINGS.md`.
 
 ### Commit correspondente
 Sessão 2026-12-11 (hash registrado em `SESSION_LOG.md` ao commitar).
+
+## 2026-12-11 — v0.5: praça em Blender + fix do glitch ao andar
+
+### Implementado
+- `source_assets/blender/build_plaza.py` (pipeline `blib.py`, Blender 5.0.1
+  headless, bmesh sem operadores de contexto): poço de pedra com telhado,
+  manivela e balde; banco de réguas com estrutura de ferro; lampião com vidro
+  `LampGlass`; quadro de avisos com papéis. Cada um com `.blend` fonte,
+  preview Cycles (24 amostras) e `.glb` exportado em `assets/models/plaza/`
+  (UV smart project, materiais Principled) + `.import` via import headless.
+- `scripts/art/asset_library.gd`: preloads `WELL/BENCH/LAMP_POST/NOTICE_BOARD`
+  e métodos `well()/bench()/notice_board()/lamp_post()` com colisores
+  equivalentes aos primitivos antigos (well cilindro r=1.2 h=1.0; bench caixa
+  1.8×0.5×0.5; notice caixa 2.0×1.1×0.2; lamp cilindro r=0.14 h=3.0) + luz
+  `OmniLight3D` no grupo `lamp_light`; `_apply_lamp_glass()` troca o vidro do
+  GLB pelo material compartilhado `ModelKit.lamp_material()` controlado por
+  `day_night._apply_lights()` (emissão dia/noite preservada).
+- `scripts/world/village.gd _build_plaza()`: poço, quadro, bancos e lampiões
+  agora instanciam `AssetLibrary.*` (footprints/posições/gameplay inalterados;
+  primitivas do `ModelKit` permanecem como fallback).
+- Fix BUG-008 (glitch ao andar): `camera_rig.gd` follow/suavização de
+  `_process` para `_physics_process`; `project.godot` com
+  `common/physics_interpolation=true`; `player_3d.gd` com `floor_snap_length`
+  dinâmico (0.6 no chão, 0.0 no ar).
+
+### Arquivos criados
+`source_assets/blender/{build_plaza.py,well.blend,bench.blend,lamp_post.blend,notice_board.blend,preview_well.png,preview_bench.png,preview_lamp_post.png,preview_notice_board.png}`;
+`assets/models/plaza/{well,bench,lamp_post,notice_board}.glb` (+`.import`).
+
+### Arquivos modificados
+`scripts/art/asset_library.gd`, `scripts/world/village.gd`,
+`scripts/player/camera_rig.gd`, `scripts/player/player_3d.gd`,
+`project.godot`, capturas `tests3d/shot_*.png`.
+
+### Testes realizados
+- Blender: builds completos + previews aprovados visualmente (poço, lampião
+  aceso, banco, quadro com papéis).
+- Godot import headless: exit 0 (4 `.glb` importados).
+- Smoke headless: **40/40**, exit 0, 1965 nós. Restam só ERR-007 (lambda
+  capture freed x2) e ERR-008 (ObjectDB leaked x8 — subiu de 6; ver
+  ERRORS_AND_WARNINGS.md, ABERTOS, não bloqueantes).
+- `--shot`: 7 PNGs regenerados; `shot_plaza`/`shot_night` inspecionados —
+  modelos Blender visíveis em cena e vidro do lampião aceso à noite.
+- Não rodado nesta entrega: `--perf` (sem FPS novo a declarar); vídeo de
+  gameplay (lote seguinte, com cenários scriptados das interações não
+  cobertas pelo smoke).
+
+### Limitações conhecidas
+- Personagens/NPCs e demais construções seguem procedurais (`model_kit.gd`).
+- Sem LODs exportados; lamp glass depende do material compartilhado em runtime.
+- ERR-007/ERR-008 abertos (não declarar sucesso limpo).
+
+### Commit correspondente
+Ver VERSIONS.md (tag v0.5.0 no commit que encerra esta entrega).

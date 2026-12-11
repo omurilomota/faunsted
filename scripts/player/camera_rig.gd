@@ -106,7 +106,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_distance_target = clampf(_distance_target + 0.45, min_distance, max_distance)
 
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if target == null or not is_instance_valid(target):
 		return
 	var height := eye_height if first_person else follow_height

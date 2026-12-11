@@ -118,7 +118,7 @@ func _build_cabin(entry: Dictionary) -> Node3D:
 
 
 func _build_plaza() -> void:
-	var well := ModelKit.well()
+	var well := AssetLibrary.well()
 	well.position = VillageLayout.WELL
 	_add_generated(well)
 
@@ -138,7 +138,7 @@ func _build_plaza() -> void:
 	well_use.position = Vector3(0, 1.0, 0)
 	well.add_child(well_use)
 
-	var notice := ModelKit.notice_board()
+	var notice := AssetLibrary.notice_board()
 	notice.position = VillageLayout.NOTICE
 	notice.rotation_degrees.y = -35.0
 	_add_generated(notice)
@@ -164,7 +164,7 @@ func _build_plaza() -> void:
 
 	# Benches around the plaza.
 	for spot in [Vector3(-4.5, 0, 3.5), Vector3(4.2, 0, -3.2), Vector3(-3.6, 0, -4.4)]:
-		var bench := ModelKit.bench()
+		var bench := AssetLibrary.bench()
 		bench.position = spot
 		bench.rotation_degrees.y = rad_to_deg(atan2(-spot.x, -spot.z))
 		_add_generated(bench)
@@ -172,7 +172,7 @@ func _build_plaza() -> void:
 	# Lamps: the plaza and the forest path.
 	for spot in [Vector3(-6.5, 0, 4.5), Vector3(6.5, 0, 4.5), Vector3(-6.5, 0, -4.5), Vector3(6.5, 0, -4.5),
 			Vector3(2.6, 0, -14.0), Vector3(-2.6, 0, -24.0)]:
-		var lamp := ModelKit.lamp()
+		var lamp := AssetLibrary.lamp_post()
 		lamp.position = Vector3(spot.x, terrain.height_at(spot.x, spot.z), spot.z)
 		_add_generated(lamp)
 		for child in lamp.get_children():

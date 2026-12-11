@@ -1,4 +1,24 @@
 # SESSION_LOG — Diário de sessões
+## 2026-12-11 — v0.5: praça em Blender + fix do glitch ao andar (push GitHub)
+- Branch: `prototype-3d` · Remote: `origin` github.com/omurilomota/faunsted.
+- Objetivo desta sessão: fechar a v0.5 (praça Blender + fix BUG-008),
+  validar com capturas/import/smoke e atualizar o GitHub.
+- Mudanças: `build_plaza.py` + 4 `.blend`/`.glb` em `assets/models/plaza/`
+  (poço, banco, lampião, quadro); `asset_library.gd` com colisores
+  equivalentes + luz no grupo `lamp_light` + vidro via material compartilhado;
+  `village.gd _build_plaza()` usando `AssetLibrary.*`; câmera em
+  `_physics_process`, `physics_interpolation=true`, snap dinâmico 0.6/0.0.
+- Testes: previews Blender aprovados; import headless exit 0; smoke 40/40
+  (1965 nós, exit 0); `--shot` com shot_plaza/shot_night inspecionadas e
+  aprovadas (modelos em cena, lampião aceso à noite). `--perf` NÃO rodado —
+  sem FPS novo a declarar. Vídeo de gameplay segue pendente (lote seguinte).
+- Erros: ERR-007 (lambda capture freed x2) e ERR-008 (ObjectDB leaked x8,
+  subiu de 6) seguem ABERTOS/não bloqueantes, registrados honestamente.
+- Pendências: lote de gameplay (vídeo curto apagado depois + cenários
+  scriptados loja/fazenda/coleta/baú/bancada/rádio/mural/poço/diálogo/HUD) e
+  implementação das lacunas encontradas; personagens rigados em Blender.
+- Commit/tag: ver VERSIONS.md (v0.5.0 anotada no commit de encerramento).
+
 
 Datas ISO; horário America/Sao_Paulo.
 

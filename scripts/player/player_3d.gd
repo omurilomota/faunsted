@@ -85,8 +85,10 @@ func _physics_process(delta: float) -> void:
 	velocity.z = move_toward(velocity.z, target_velocity.z, rate * delta)
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
+		floor_snap_length = 0.0
 	else:
 		velocity.y = -0.5
+		floor_snap_length = 0.6
 	move_and_slide()
 
 	var horizontal := Vector2(velocity.x, velocity.z)
