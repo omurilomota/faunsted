@@ -1,6 +1,24 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/world/day_night.tscn" id="2_daynight"]
+[ext_resource type="PackedScene" path="res://scenes/world/village.tscn" id="3_village"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4_player"]
+[ext_resource type="PackedScene" path="res://scenes/player/camera_rig.tscn" id="5_camera"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="6_hud"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
+
+[node name="DayNight" parent="." instance=ExtResource("2_daynight")]
+
+[node name="Village" parent="." instance=ExtResource("3_village")]
+
+[node name="Actors" type="Node3D" parent="."]
+
+[node name="Player" parent="Actors" groups=["player"] instance=ExtResource("4_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 8.6)
+
+[node name="CameraRig" parent="." instance=ExtResource("5_camera")]
+
+[node name="HUD" parent="." instance=ExtResource("6_hud")]

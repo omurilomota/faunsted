@@ -21,12 +21,24 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	world_env = WorldEnvironment.new()
-	world_env.name = "WorldEnvironment"
-	environment = Environment.new()
+	# Prefer authored nodes from day_night.tscn; create them only as fallback
+	# when this script is attached to a bare Node3D in code.
+	world_env = get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if world_env == null:
+		world_env = WorldEnvironment.new()
+		world_env.name = "WorldEnvironment"
+		add_child(world_env)
+	environment = world_env.environment
+	if environment == null:
+		environment = Environment.new()
+	world_env.environment = environment
 	environment.background_mode = Environment.BG_SKY
-	var sky := Sky.new()
-	sky_material = ProceduralSkyMaterial.new()
+	var sky := environment.sky
+	if sky == null:
+		sky = Sky.new()
+	sky_material = sky.sky_material as ProceduralSkyMaterial
+	if sky_material == null:
+		sky_material = ProceduralSkyMaterial.new()
 	sky_material.sky_top_color = Palette.SKY_DAY
 	sky_material.sky_horizon_color = Color("c9c9b8")
 	sky_material.ground_bottom_color = Color("252a24")
@@ -51,10 +63,12 @@ func _build() -> void:
 	environment.adjustment_saturation = 1.06
 	environment.adjustment_contrast = 1.05
 	world_env.environment = environment
-	add_child(world_env)
 
-	sun = DirectionalLight3D.new()
-	sun.name = "Sun"
+	sun = get_node_or_null("Sun") as DirectionalLight3D
+	if sun == null:
+		sun = DirectionalLight3D.new()
+		sun.name = "Sun"
+		add_child(sun)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 48.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -63,14 +77,15 @@ func _build() -> void:
 	sun.directional_shadow_pancake_size = 60.0
 	sun.light_energy = 1.1
 	sun.light_color = Palette.SUN_NOON
-	add_child(sun)
 
-	moon = DirectionalLight3D.new()
-	moon.name = "Moon"
+	moon = get_node_or_null("Moon") as DirectionalLight3D
+	if moon == null:
+		moon = DirectionalLight3D.new()
+		moon.name = "Moon"
+		add_child(moon)
 	moon.light_color = Palette.MOON
 	moon.light_energy = 0.0
 	moon.shadow_enabled = false
-	add_child(moon)
 	if OS.get_cmdline_user_args().has("--noshadow"):
 		sun.shadow_enabled = false
 

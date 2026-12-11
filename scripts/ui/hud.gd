@@ -49,13 +49,18 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	_root = Control.new()
+	# Prefer the authored Root control placed in hud.tscn.
+	_root = get_node_or_null("Root") as Control
+	if _root == null:
+		_root = Control.new()
+		_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_root)
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var theme := Theme.new()
 	theme.default_font_size = 15
 	_root.theme = theme
-	add_child(_root)
 
 	# Clock and village mood, top left.
 	var left := PanelContainer.new()

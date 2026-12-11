@@ -15,6 +15,11 @@ func _ready() -> void:
 	collision_mask = 0
 	monitoring = false
 	monitorable = true
+	# Scenes (villager.tscn, farfalho.tscn) author their own shape; only fall
+	# back to a generated sphere for interactables built entirely by code.
+	for child in get_children():
+		if child is CollisionShape3D:
+			return
 	var shape := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
 	sphere.radius = radius

@@ -30,38 +30,49 @@ var _fed_once := false
 func _ready() -> void:
 	collision_layer = 8
 	collision_mask = 1
-	var shape := CollisionShape3D.new()
-	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.3
-	capsule.height = 0.7
-	shape.shape = capsule
-	shape.position.y = 0.35
-	add_child(shape)
+	# Prefer authored Collision/Model/Body/Light nodes from farfalho.tscn.
+	if get_node_or_null("Collision") == null:
+		var shape := CollisionShape3D.new()
+		var capsule := CapsuleShape3D.new()
+		capsule.radius = 0.3
+		capsule.height = 0.7
+		shape.shape = capsule
+		shape.position.y = 0.35
+		shape.name = "Collision"
+		add_child(shape)
 
 	# Blender-authored model: the wrapper carries facing, the body wrapper
 	# carries bob/squash so the sleep animation never fights the base scale.
-	_model = Node3D.new()
-	_model.name = "Model"
-	_model.rotation.y = PI
-	add_child(_model)
-	_body = Node3D.new()
-	_body.name = "Body"
-	_model.add_child(_body)
-	var visual := AssetLibrary.farfalho()
-	visual.scale = Vector3.ONE * 0.78
-	_body.add_child(visual)
-	_light = OmniLight3D.new()
-	_light.name = "CoreLight"
-	_light.position = Vector3(0, 0.3, -0.26)
-	_light.light_color = Color(1.0, 0.68, 0.34)
-	_light.light_energy = 0.6
-	_light.omni_range = 2.2
-	_body.add_child(_light)
+	_model = get_node_or_null("Model") as Node3D
+	if _model == null:
+		_model = Node3D.new()
+		_model.name = "Model"
+		_model.rotation.y = PI
+		add_child(_model)
+	_body = _model.get_node_or_null("Body") as Node3D
+	if _body == null:
+		_body = Node3D.new()
+		_body.name = "Body"
+		_model.add_child(_body)
+		var visual := AssetLibrary.farfalho()
+		visual.scale = Vector3.ONE * 0.78
+		_body.add_child(visual)
+		_light = OmniLight3D.new()
+		_light.name = "CoreLight"
+		_light.position = Vector3(0, 0.3, -0.26)
+		_light.light_color = Color(1.0, 0.68, 0.34)
+		_light.light_energy = 0.6
+		_light.omni_range = 2.2
+		_body.add_child(_light)
+	else:
+		_light = _body.get_node_or_null("CoreLight") as OmniLight3D
 
-	_interact = CreatureInteractable.new()
-	_interact.name = "Interact"
+	_interact = get_node_or_null("Interact") as CreatureInteractable
+	if _interact == null:
+		_interact = CreatureInteractable.new()
+		_interact.name = "Interact"
+		add_child(_interact)
 	_interact.creature = self
-	add_child(_interact)
 
 	add_to_group("creature")
 	global_position = VillageLayout.DEN + Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5))

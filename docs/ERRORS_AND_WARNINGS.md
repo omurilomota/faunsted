@@ -2,6 +2,24 @@
 
 Nunca apagar entradas após corrigir; atualizar o status.
 
+## ERR-007 — Lambda capture freed durante o smoke da cena autoral
+- Data: 2026-12-11 · Ferramenta: Godot 4.7.2 (`--headless -- --smoke`)
+- Mensagem: `ERROR: Lambda capture at index 0 was freed. Passed "null" instead.`
+  (2 ocorrências, entre "crise muda o clima" e "recuperação reabre o comércio").
+- Avaliação: não bloqueante — o smoke seguiu e passou 40/40. Suspeita inicial:
+  callable/lambda de tween ou sinal capturando nó liberado durante a troca
+  de estado do evento da vila; causa não confirmada (não afirmar sem reproduzir).
+- Status: ABERTO (investigar se reaparecer; monitorar em sessões futuras).
+
+## ERR-008 — ObjectDB instances leaked at exit (smoke e --shot)
+- Data: 2026-12-11 · Ferramenta: Godot 4.7.2
+- Mensagens: `WARNING: 6 ObjectDB instances were leaked at exit` (smoke) e
+  `WARNING: 2 ObjectDB instances were leaked at exit` (--shot).
+- Avaliação: execuções terminam com exit 0 e resultados válidos; vazamento
+  provável ligado ao encerramento via `quit()`/modo headless. Não registrado
+  como sucesso limpo.
+- Status: ABERTO (monitorar; correlato a ERR-005).
+
 ## ERR-001 — IndentationError no `blib.py` após edição
 - Data: 2026-12-11 · Ferramenta: Blender 5.0.1 (python embutido)
 - Ação: editar `blib.py` (energia das luzes do preview).

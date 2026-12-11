@@ -22,9 +22,13 @@ var _sprinting := false
 func _ready() -> void:
 	collision_layer = 2
 	collision_mask = 1
-	rig = CharacterRig.new()
-	rig.name = "Rig"
-	add_child(rig)
+	# Prefer the authored Rig/Probe placed in player.tscn; create them only
+	# when the scene was built by code (tests, older saved scenes).
+	rig = get_node_or_null("Rig") as CharacterRig
+	if rig == null:
+		rig = CharacterRig.new()
+		rig.name = "Rig"
+		add_child(rig)
 	rig.setup({
 		"skin": Palette.SKIN,
 		"hair": Palette.HAIR,
@@ -33,19 +37,25 @@ func _ready() -> void:
 		"accent": Palette.CLOTH_YELLOW,
 		"backpack": true,
 	})
-	_probe = Area3D.new()
-	_probe.name = "InteractionProbe"
-	_probe.collision_layer = 0
-	_probe.collision_mask = 16
-	_probe.monitoring = true
-	_probe.monitorable = false
-	var shape := CollisionShape3D.new()
-	var sphere := SphereShape3D.new()
-	sphere.radius = 2.3
-	shape.shape = sphere
-	shape.position = Vector3(0, 1.0, 0)
-	_probe.add_child(shape)
-	add_child(_probe)
+	_probe = get_node_or_null("InteractionProbe") as Area3D
+	if _probe == null:
+		_probe = Area3D.new()
+		_probe.name = "InteractionProbe"
+		_probe.collision_layer = 0
+		_probe.collision_mask = 16
+		_probe.monitoring = true
+		_probe.monitorable = false
+		var shape := CollisionShape3D.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = 2.3
+		shape.shape = sphere
+		shape.position = Vector3(0, 1.0, 0)
+		_probe.add_child(shape)
+		add_child(_probe)
+	else:
+		_probe.collision_mask = 16
+		_probe.monitorable = false
+		_probe.monitoring = true
 	Bus.player_spawned.emit(self)
 
 

@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/village.gd" id="1_village"]
+[ext_resource type="Script" path="res://scripts/world/terrain.gd" id="4_terrain"]
+[ext_resource type="PackedScene" path="res://scenes/npc/villager.tscn" id="2_villager"]
+[ext_resource type="PackedScene" path="res://scenes/creatures/farfalho.tscn" id="3_farfalho"]
+
+[node name="Village" type="Node3D"]
+script = ExtResource("1_village")
+
+[node name="Generated" type="Node3D" parent="."]
+
+[node name="Terrain" type="Node3D" parent="Generated"]
+script = ExtResource("4_terrain")
+
+[node name="Actors" type="Node3D" parent="."]
+
+[node name="Villager_nara" parent="Actors" instance=ExtResource("2_villager")]
+npc_id = "nara"
+
+[node name="Villager_ivo" parent="Actors" instance=ExtResource("2_villager")]
+npc_id = "ivo"
+
+[node name="Villager_tala" parent="Actors" instance=ExtResource("2_villager")]
+npc_id = "tala"
+
+[node name="Farfalho" parent="Actors" instance=ExtResource("3_farfalho")]

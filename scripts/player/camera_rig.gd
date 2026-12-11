@@ -29,25 +29,35 @@ var _distance_target := 4.2
 
 
 func _ready() -> void:
-	_pitch_node = Node3D.new()
-	_pitch_node.name = "Pitch"
-	add_child(_pitch_node)
-	_spring = SpringArm3D.new()
-	_spring.name = "Spring"
+	# Prefer the authored Pitch/Spring/Camera chain from camera_rig.tscn.
+	_pitch_node = get_node_or_null("Pitch") as Node3D
+	if _pitch_node == null:
+		_pitch_node = Node3D.new()
+		_pitch_node.name = "Pitch"
+		add_child(_pitch_node)
+	_spring = _pitch_node.get_node_or_null("Spring") as SpringArm3D
+	if _spring == null:
+		_spring = SpringArm3D.new()
+		_spring.name = "Spring"
+		_spring.spring_length = _distance
+		_spring.margin = 0.25
+		_spring.collision_mask = 1
+		var shape := SphereShape3D.new()
+		shape.radius = 0.22
+		_spring.shape = shape
+		_pitch_node.add_child(_spring)
+	_camera = _spring.get_node_or_null("Camera") as Camera3D
+	if _camera == null:
+		_camera = Camera3D.new()
+		_camera.name = "Camera"
+		_camera.fov = 62.0
+		_camera.near = 0.08
+		_camera.far = 220.0
+		_camera.current = true
+		_spring.add_child(_camera)
+	else:
+		_camera.current = true
 	_spring.spring_length = _distance
-	_spring.margin = 0.25
-	_spring.collision_mask = 1
-	var shape := SphereShape3D.new()
-	shape.radius = 0.22
-	_spring.shape = shape
-	_pitch_node.add_child(_spring)
-	_camera = Camera3D.new()
-	_camera.name = "Camera"
-	_camera.fov = 62.0
-	_camera.near = 0.08
-	_camera.far = 220.0
-	_camera.current = true
-	_spring.add_child(_camera)
 	_pitch_node.rotation_degrees.x = _pitch
 
 

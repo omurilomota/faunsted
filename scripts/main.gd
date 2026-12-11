@@ -1,9 +1,10 @@
 extends Node3D
-## Boots the vertical slice: lighting, village, player, camera, HUD.
-## Also hosts the headless smoke test and the screenshot mode used to review
-## the art direction.
-
-const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
+## Glue for the authored game scene (scenes/main/main.tscn): resolves the
+## DayNight/Village/Player/CameraRig/HUD nodes placed in the editor, wires
+## them together and hosts the headless smoke/perf modes and the screenshot
+## mode used to review the art direction. The world itself is built by
+## village.tscn + village.gd under Village/Generated; nothing here creates
+## those nodes any more.
 
 var player: Player3D
 var camera_rig: CameraRig
@@ -13,31 +14,20 @@ var day_night: DayNight
 
 
 func _ready() -> void:
-	day_night = DayNight.new()
-	day_night.name = "DayNight"
-	add_child(day_night)
-
-	village = VillageWorld.new()
-	village.name = "Village"
-	add_child(village)
+	# Resolve the authored nodes. Children _ready() already ran (bottom-up),
+	# so Village is built and connected to Bus.player_spawned before Player
+	# emitted it during its own _ready -- the spawn signal is not lost.
+	day_night = get_node("DayNight") as DayNight
+	village = get_node("Village") as VillageWorld
 	village.day_night = day_night
 
-	player = PLAYER_SCENE.instantiate()
-	player.name = "Player"
-	add_child(player)
-	player.global_position = VillageLayout.waypoint("start")
-	player.add_to_group("player")
-
-	camera_rig = CameraRig.new()
-	camera_rig.name = "CameraRig"
-	add_child(camera_rig)
+	player = get_node("Actors/Player") as Player3D
+	camera_rig = get_node("CameraRig") as CameraRig
 	camera_rig.set_target(player)
 	player.camera_rig = camera_rig
 	camera_rig.snap_behind(Vector3(0, 0, -1))
 
-	hud = GameHUD.new()
-	hud.name = "HUD"
-	add_child(hud)
+	hud = get_node("HUD") as GameHUD
 
 	Inventory.add("coin", 25)
 	Inventory.add("berry", 3)

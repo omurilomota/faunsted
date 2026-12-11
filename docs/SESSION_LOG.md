@@ -2,6 +2,21 @@
 
 Datas ISO; horário America/Sao_Paulo.
 
+## 2026-12-11 — Cena principal real em main.tscn (árvore autoral)
+- Branch: `prototype-3d`.
+- Objetivo: transformar `main.tscn` em cena de jogo real e jogável, aberta
+  no editor com a estrutura montada (não só nós criados por código).
+- Mudanças: `main.tscn` instância DayNight/Village/Actors-Player/CameraRig/
+  HUD; sub-cenas autorais player/camera_rig/hud/day_night/village/villager/
+  farfalho; scripts adotam nós com fallback; `main.gd` vira glue; nó Terrain
+  autoral em `village.tscn` adotado por `_build_terrain()`.
+- Testes: import headless exit 0; smoke 40/40 (2011 nós); `--shot` 7 PNGs
+  regeneradas e inspecionadas. `--perf` NÃO rodado nesta sessão.
+- Erros: ERR-007 (lambda capture freed x2, não bloqueante) e ERR-008
+  (ObjectDB leaked at exit) registrados como ABERTOS.
+- Pendências: construções continuam geradas sob `Village/Generated`; HUD
+  interno em `_build()`; extrair prédios para sub-cenas; rodar `--perf`.
+
 ## 2026-12-11 — Auditoria + pipeline Blender + integração + documentação
 - Branch: `prototype-3d` · Commit inicial: `ba4d079`.
 - Objetivo: executar a primeira entrega do Master Prompt (auditoria de 12

@@ -1,0 +1,44 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/creatures/farfalho.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/creatures/farfalho.gd" id="2_farfalho"]
+[ext_resource type="Script" path="res://scripts/interactables/creature_interaction.gd" id="3_interact"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.3
+height = 0.7
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_interact"]
+radius = 1.4
+
+[node name="Farfalho" type="CharacterBody3D"]
+collision_layer = 8
+collision_mask = 1
+script = ExtResource("2_farfalho")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Body" type="Node3D" parent="Model"]
+
+[node name="FarfalhoModel" parent="Model/Body" instance=ExtResource("1_model")]
+transform = Transform3D(0.78, 0, 0, 0, 0.78, 0, 0, 0, 0.78, 0, 0, 0)
+
+[node name="CoreLight" type="OmniLight3D" parent="Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.26)
+light_color = Color(1, 0.68, 0.34, 1)
+light_energy = 0.6
+omni_range = 2.2
+
+[node name="Interact" type="Area3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_interact")
+
+[node name="InteractShape" type="CollisionShape3D" parent="Interact"]
+shape = SubResource("SphereShape3D_interact")

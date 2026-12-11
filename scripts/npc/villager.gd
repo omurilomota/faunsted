@@ -8,6 +8,10 @@ extends CharacterBody3D
 const WALK_SPEED := 1.45
 const GRAVITY := 18.0
 
+## Set on instances placed in village.tscn (nara/ivo/tala); empty when the
+## villager is created by code, in which case setup() is called explicitly.
+@export var npc_id := ""
+
 var id := ""
 var data: Dictionary = {}
 var rig: CharacterRig
@@ -26,34 +30,47 @@ var _offset := Vector3.ZERO
 var _hidden := false
 
 
+func _ready() -> void:
+	# Authored instances carry npc_id in the scene; code-built ones don't.
+	if npc_id != "" and id == "":
+		setup(npc_id)
+
+
 func setup(npc_id: String) -> void:
 	id = npc_id
 	data = Registry.npc(npc_id)
 	name = "Villager_%s" % npc_id
 	collision_layer = 4
 	collision_mask = 1
-	var shape := CollisionShape3D.new()
-	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.3
-	capsule.height = 1.7
-	shape.shape = capsule
-	shape.position.y = 0.85
-	add_child(shape)
+	# Authored collision in villager.tscn when present; create only as fallback.
+	if get_node_or_null("Collision") == null:
+		var shape := CollisionShape3D.new()
+		var capsule := CapsuleShape3D.new()
+		capsule.radius = 0.3
+		capsule.height = 1.7
+		shape.shape = capsule
+		shape.position.y = 0.85
+		shape.name = "Collision"
+		add_child(shape)
 
-	rig = CharacterRig.new()
-	rig.name = "Rig"
-	add_child(rig)
+	rig = get_node_or_null("Rig") as CharacterRig
+	if rig == null:
+		rig = CharacterRig.new()
+		rig.name = "Rig"
+		add_child(rig)
 	var look: Dictionary = (data.get("look", {}) as Dictionary).duplicate()
 	for key in ["skin", "hair", "shirt", "pants", "accent", "boots"]:
 		if look.has(key):
 			look[key] = Color(str(look[key]))
 	rig.setup(look)
 
-	_talk = TalkInteractable.new()
-	_talk.name = "Talk"
+	_talk = get_node_or_null("Talk") as TalkInteractable
+	if _talk == null:
+		_talk = TalkInteractable.new()
+		_talk.name = "Talk"
+		add_child(_talk)
 	_talk.villager = self
 	_talk.prompt = "Conversar com %s" % data.get("name", "morador")
-	add_child(_talk)
 
 	add_to_group("villagers")
 	Bus.dialogue_choice.connect(_on_choice)

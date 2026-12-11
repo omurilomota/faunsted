@@ -16,9 +16,17 @@ var day_night: DayNight
 
 var _rng := RandomNumberGenerator.new()
 var _inside_house := ""
+var _generated: Node3D
+
+
+func _add_generated(node: Node) -> void:
+	# Terrain/buildings/nature are generated at runtime; they live under the
+	# authored `Generated` container when village.tscn provides one.
+	(_generated if _generated != null else self).add_child(node)
 
 
 func _ready() -> void:
+	_generated = get_node_or_null("Generated") as Node3D
 	_rng.seed = 8821
 	_build_terrain()
 	_build_buildings()
@@ -38,9 +46,12 @@ func _on_player_spawned(node: Node3D) -> void:
 
 
 func _build_terrain() -> void:
-	terrain = Terrain.new()
-	terrain.name = "Terrain"
-	add_child(terrain)
+	# Prefer the authored Terrain node in village.tscn; generate as fallback.
+	terrain = get_node_or_null("Generated/Terrain") as Terrain
+	if terrain == null:
+		terrain = Terrain.new()
+		terrain.name = "Terrain"
+		_add_generated(terrain)
 
 
 func _build_buildings() -> void:
@@ -62,7 +73,7 @@ func _build_buildings() -> void:
 		house.name = str(entry["id"])
 		house.position = Vector3(pos.x, terrain.height_at(pos.x, pos.z), pos.z)
 		house.rotation_degrees.y = float(entry["rot"])
-		add_child(house)
+		_add_generated(house)
 		houses.append(house)
 
 
@@ -109,7 +120,7 @@ func _build_cabin(entry: Dictionary) -> Node3D:
 func _build_plaza() -> void:
 	var well := ModelKit.well()
 	well.position = VillageLayout.WELL
-	add_child(well)
+	_add_generated(well)
 
 	# Paved ring around the well: the plaza needs a built centre, not just dirt.
 	for i in range(14):
@@ -118,10 +129,10 @@ func _build_plaza() -> void:
 		slab.position = Vector3(cos(angle) * 3.3, 0.05, sin(angle) * 3.3)
 		slab.rotation_degrees.y = -rad_to_deg(angle) + 90.0
 		slab.position.y = 0.06 + (0.02 if i % 2 == 0 else 0.0)
-		add_child(slab)
+		_add_generated(slab)
 	var rim := ModelKit.cyl(null, 1.5, 0.16, Vector3.ZERO, Palette.STONE_DARK, Vector3.ZERO, 16)
 	rim.name = "WellRim"
-	add_child(rim)
+	_add_generated(rim)
 	var well_use := WellInteractable.new()
 	well_use.name = "WellUse"
 	well_use.position = Vector3(0, 1.0, 0)
@@ -130,7 +141,7 @@ func _build_plaza() -> void:
 	var notice := ModelKit.notice_board()
 	notice.position = VillageLayout.NOTICE
 	notice.rotation_degrees.y = -35.0
-	add_child(notice)
+	_add_generated(notice)
 	var notice_use := NoticeInteractable.new()
 	notice_use.name = "NoticeUse"
 	notice_use.position = Vector3(0, 1.5, 0.4)
@@ -139,7 +150,7 @@ func _build_plaza() -> void:
 	# Radio on a small table, where the village hears the outside world.
 	var table := Node3D.new()
 	table.position = Vector3(3.4, 0, 6.4)
-	add_child(table)
+	_add_generated(table)
 	ModelKit.box(table, Vector3(1.0, 0.08, 0.7), Vector3(0, 0.8, 0), Palette.PLANK)
 	for corner in [Vector3(-0.4, 0, -0.25), Vector3(0.4, 0, -0.25), Vector3(-0.4, 0, 0.25), Vector3(0.4, 0, 0.25)]:
 		ModelKit.box(table, Vector3(0.07, 0.8, 0.07), Vector3(corner.x, 0.4, corner.z), Palette.WOOD_DARK)
@@ -156,14 +167,14 @@ func _build_plaza() -> void:
 		var bench := ModelKit.bench()
 		bench.position = spot
 		bench.rotation_degrees.y = rad_to_deg(atan2(-spot.x, -spot.z))
-		add_child(bench)
+		_add_generated(bench)
 
 	# Lamps: the plaza and the forest path.
 	for spot in [Vector3(-6.5, 0, 4.5), Vector3(6.5, 0, 4.5), Vector3(-6.5, 0, -4.5), Vector3(6.5, 0, -4.5),
 			Vector3(2.6, 0, -14.0), Vector3(-2.6, 0, -24.0)]:
 		var lamp := ModelKit.lamp()
 		lamp.position = Vector3(spot.x, terrain.height_at(spot.x, spot.z), spot.z)
-		add_child(lamp)
+		_add_generated(lamp)
 		for child in lamp.get_children():
 			if child is OmniLight3D:
 				child.add_to_group("lamp_light")
@@ -173,7 +184,7 @@ func _build_plaza() -> void:
 		var crate := ModelKit.crate(0.7)
 		crate.position = Vector3(spot.x, terrain.height_at(spot.x, spot.z), spot.z)
 		crate.rotation_degrees.y = _rng.randf_range(0, 40)
-		add_child(crate)
+		_add_generated(crate)
 
 
 func _build_props() -> void:
@@ -183,11 +194,11 @@ func _build_props() -> void:
 		var clothes := ModelKit.clothesline(3.4)
 		clothes.position = house.to_global(Vector3(4.6, 0, 1.2))
 		clothes.rotation_degrees.y = 90.0
-		add_child(clothes)
+		_add_generated(clothes)
 		for offset in [Vector3(-4.2, 0, 2.6), Vector3(-4.2, 0, 3.4)]:
 			var planter := ModelKit.planter()
 			planter.position = house.to_global(offset)
-			add_child(planter)
+			_add_generated(planter)
 
 	# Shop: crates, barrels, a sign.
 	var shop := _house("shop")
@@ -195,16 +206,16 @@ func _build_props() -> void:
 		var sign := ModelKit.sign("MERCEARIA")
 		sign.position = shop.to_global(Vector3(-4.6, 0, 2.2))
 		sign.rotation_degrees.y = -90.0
-		add_child(sign)
+		_add_generated(sign)
 		for offset in [Vector3(-4.2, 0, -1.4), Vector3(-4.4, 0, -2.0)]:
 			var crate := ModelKit.crate(0.8)
 			crate.position = shop.to_global(offset)
-			add_child(crate)
+			_add_generated(crate)
 		var barrel := ModelKit.barrel()
 		barrel.position = shop.to_global(Vector3(-4.3, 0, 0.6))
-		add_child(barrel)
+		_add_generated(barrel)
 		closed_sign = _make_closed_sign(shop)
-		add_child(closed_sign)
+		_add_generated(closed_sign)
 
 	# Workshop: sign, log pile, scrap.
 	var workshop := _house("workshop")
@@ -212,15 +223,15 @@ func _build_props() -> void:
 		var sign := ModelKit.sign("OFICINA")
 		sign.position = workshop.to_global(Vector3(4.6, 0, 2.2))
 		sign.rotation_degrees.y = 90.0
-		add_child(sign)
+		_add_generated(sign)
 		var logs := ModelKit.log_pile()
 		logs.position = workshop.to_global(Vector3(4.4, 0, -1.6))
-		add_child(logs)
+		_add_generated(logs)
 		for i in range(4):
 			var scrap := ModelKit.box(null, Vector3(0.4, 0.08, 0.5), Vector3.ZERO, Palette.RUST)
 			scrap.position = workshop.to_global(Vector3(4.0 + i * 0.3, 0.1, -2.6))
 			scrap.rotation_degrees.y = i * 33.0
-			add_child(scrap)
+			_add_generated(scrap)
 
 	# Farm: fence with a gate, rows, scarecrow.
 	_build_farm()
@@ -229,12 +240,12 @@ func _build_props() -> void:
 	var wreck := ModelKit.car_wreck()
 	wreck.position = VillageLayout.CAR_WRECK
 	wreck.rotation_degrees.y = -18.0
-	add_child(wreck)
+	_add_generated(wreck)
 	for i in range(5):
 		var debris := ModelKit.box(null, Vector3(0.5, 0.06, 0.3), Vector3.ZERO, Palette.RUST)
 		debris.position = VillageLayout.CAR_WRECK + Vector3(_rng.randf_range(-4, 4), 0.05, _rng.randf_range(-3, 3))
 		debris.rotation_degrees.y = _rng.randf_range(0, 180)
-		add_child(debris)
+		_add_generated(debris)
 
 
 func _make_closed_sign(house: Node3D) -> Node3D:
@@ -264,15 +275,15 @@ func _build_farm() -> void:
 	for x in [-1.0, 5.0]:
 		var fence := ModelKit.fence(4.0)
 		fence.position = Vector3(center.x + x, base_y, center.z - 4.0)
-		add_child(fence)
+		_add_generated(fence)
 	var south := ModelKit.fence(10.0)
 	south.position = Vector3(center.x, base_y, center.z + 4.0)
-	add_child(south)
+	_add_generated(south)
 	for x in [-5.0, 5.0]:
 		var side := ModelKit.fence(8.0)
 		side.position = Vector3(center.x + x, base_y, center.z)
 		side.rotation_degrees.y = 90.0
-		add_child(side)
+		_add_generated(side)
 	# Crop rows.
 	for row in range(4):
 		for col in range(6):
@@ -280,16 +291,16 @@ func _build_farm() -> void:
 			var z := center.z - 2.2 + row * 1.5
 			var plant := Node3D.new()
 			plant.position = Vector3(x, terrain.height_at(x, z), z)
-			add_child(plant)
+			_add_generated(plant)
 			ModelKit.sphere(plant, 0.22, Vector3(0, 0.22, 0), Palette.FOLIAGE_LIGHT, Vector3(1.0, 0.8, 1.0), 8, 5)
 			ModelKit.sphere(plant, 0.1, Vector3(0.1, 0.36, 0.05), Palette.BERRY, Vector3.ONE, 6, 4)
 	var scarecrow := ModelKit.scarecrow()
 	scarecrow.position = Vector3(center.x + 3.4, base_y, center.z + 2.4)
-	add_child(scarecrow)
+	_add_generated(scarecrow)
 	var plot := FarmPlotInteractable.new()
 	plot.name = "FarmPlot"
 	plot.position = Vector3(center.x, base_y + 0.6, center.z)
-	add_child(plot)
+	_add_generated(plot)
 
 
 func _build_nature() -> void:
@@ -308,7 +319,7 @@ func _build_nature() -> void:
 		var node := AssetLibrary.tree(_rng.randf_range(0.85, 1.25))
 		node.position = Vector3(x, y, z)
 		node.rotation_degrees.y = _rng.randf_range(0, 360)
-		add_child(node)
+		_add_generated(node)
 		placed += 1
 
 	# Scattered trees inside the village, never on a path or a building.
@@ -323,7 +334,7 @@ func _build_nature() -> void:
 		var node := AssetLibrary.tree(_rng.randf_range(0.8, 1.1))
 		node.position = Vector3(x, terrain.height_at(x, z), z)
 		node.rotation_degrees.y = _rng.randf_range(0, 360)
-		add_child(node)
+		_add_generated(node)
 		placed += 1
 
 	# Bushes and rocks.
@@ -335,7 +346,7 @@ func _build_nature() -> void:
 		var bush := AssetLibrary.bush(_rng.randf_range(0.8, 1.2))
 		bush.position = Vector3(x, terrain.height_at(x, z), z)
 		bush.rotation_degrees.y = _rng.randf_range(0, 360)
-		add_child(bush)
+		_add_generated(bush)
 	for i in range(34):
 		var x := _rng.randf_range(-50.0, 50.0)
 		var z := _rng.randf_range(-58.0, 36.0)
@@ -344,7 +355,7 @@ func _build_nature() -> void:
 		var rock := AssetLibrary.rock(_rng.randf_range(0.7, 1.3))
 		rock.position = Vector3(x, terrain.height_at(x, z), z)
 		rock.rotation_degrees.y = _rng.randf_range(0, 360)
-		add_child(rock)
+		_add_generated(rock)
 
 	# Ferns give the forest floor a second layer of detail under the canopy.
 	for i in range(90):
@@ -355,7 +366,7 @@ func _build_nature() -> void:
 		var fern := AssetLibrary.fern(_rng.randf_range(0.8, 1.35))
 		fern.position = Vector3(x, terrain.height_at(x, z), z)
 		fern.rotation_degrees.y = _rng.randf_range(0, 360)
-		add_child(fern)
+		_add_generated(fern)
 
 	# Gatherable nodes along the forest path and around the village.
 	var wood_spots := [Vector3(-3.4, 0, -12), Vector3(3.6, 0, -16), Vector3(-4.2, 0, -22),
@@ -364,21 +375,21 @@ func _build_nature() -> void:
 	for spot in wood_spots:
 		var tree := AssetLibrary.tree(1.05)
 		tree.position = Vector3(spot.x, terrain.height_at(spot.x, spot.z), spot.z)
-		add_child(tree)
+		_add_generated(tree)
 		_attach_resource(tree, "wood", 2, 3, Vector3(0, 1.2, 0))
 	var berry_spots := [Vector3(-5.0, 0, -18), Vector3(5.5, 0, -20), Vector3(-6.5, 0, -30),
 		Vector3(6.0, 0, -34), Vector3(-8.0, 0, 8.0), Vector3(9.0, 0, 12.0)]
 	for spot in berry_spots:
 		var bush := AssetLibrary.bush(1.0)
 		bush.position = Vector3(spot.x, terrain.height_at(spot.x, spot.z), spot.z)
-		add_child(bush)
+		_add_generated(bush)
 		_attach_resource(bush, "berry", 2, 2, Vector3(0, 0.5, 0))
 	var stone_spots := [Vector3(-9.0, 0, -6.0), Vector3(10.0, 0, -12.0), Vector3(-11.0, 0, 14.0),
 		Vector3(12.0, 0, 18.0), Vector3(0.0, 0, -36.0)]
 	for spot in stone_spots:
 		var rock := AssetLibrary.rock(1.1)
 		rock.position = Vector3(spot.x, terrain.height_at(spot.x, spot.z), spot.z)
-		add_child(rock)
+		_add_generated(rock)
 		_attach_resource(rock, "stone", 2, 3, Vector3(0, 0.8, 0))
 
 
@@ -413,17 +424,28 @@ func _build_interactables() -> void:
 
 
 func _build_villagers() -> void:
+	var actors := get_node_or_null("Actors")
+	if actors != null:
+		for child in actors.get_children():
+			var villager := child as Villager
+			if villager != null and not villagers.has(villager):
+				villagers.append(villager)
+		return
 	for id in Registry.npc_ids():
 		var villager := Villager.new()
-		add_child(villager)
+		_add_generated(villager)
 		villager.setup(str(id))
 		villagers.append(villager)
 
 
 func _build_creature() -> void:
+	var placed := get_node_or_null("Actors/Farfalho") as Farfalho
+	if placed != null:
+		creature = placed
+		return
 	creature = Farfalho.new()
 	creature.name = "Farfalho"
-	add_child(creature)
+	_add_generated(creature)
 
 
 func _build_crisis_props() -> void:
@@ -433,7 +455,7 @@ func _build_crisis_props() -> void:
 	barricade.rotation_degrees.y = 8.0
 	barricade.visible = false
 	_set_collision(barricade, false)
-	add_child(barricade)
+	_add_generated(barricade)
 
 	# Overturned crates and sandbags appear when the shortage turns into unrest.
 	for spot in [Vector3(9.0, 0, 4.0), Vector3(-9.5, 0, 2.0)]:
@@ -441,13 +463,13 @@ func _build_crisis_props() -> void:
 		crate.position = Vector3(spot.x, terrain.height_at(spot.x, spot.z) + 0.4, spot.z)
 		crate.rotation_degrees = Vector3(0, _rng.randf_range(0, 90), 78.0)
 		crate.visible = false
-		add_child(crate)
+		_add_generated(crate)
 		crisis_props.append(crate)
 	var bags := ModelKit.sandbags()
 	bags.position = Vector3(11.0, terrain.height_at(11.0, 3.0), 3.0)
 	bags.rotation_degrees.y = -90.0
 	bags.visible = false
-	add_child(bags)
+	_add_generated(bags)
 	crisis_props.append(bags)
 
 
