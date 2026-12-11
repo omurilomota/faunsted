@@ -9,6 +9,16 @@ extends Resource
 @export var body_texture: Texture2D
 @export var eyes_open_texture: Texture2D
 @export var eyes_closed_texture: Texture2D
+## Optional Blender-rendered sprite sheets (2D pilot, docs/PIPELINE_2D.md).
+## Rows are [down, up, side]; the engine flips the profile row for the 4th
+## direction. When any sheet is missing the creature falls back to the
+## legacy textures above, so species data never breaks the scene.
+@export var idle_sheet: Texture2D
+@export var walk_sheet: Texture2D
+@export var happy_sheet: Texture2D
+@export var tired_sheet: Texture2D
+@export var sheet_cell_size: int = 128
+@export var sheet_sprite_scale: float = 0.4
 @export var glow_color: Color = Color(0.95, 0.7, 0.35, 1.0)
 ## Sprite scale used when the art is drawn at a different size than intended.
 @export var sprite_scale: float = 1.0

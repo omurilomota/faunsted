@@ -82,6 +82,22 @@ func _run_loop() -> void:
 	_check(creature.personality != null, "personalidade sorteada ('%s')" % (creature.personality.display_name if creature.personality else "—"))
 	_check(creature.trust >= creature.trust_required, "vínculo completo")
 
+	# --- Blender sprite pilot (docs/PIPELINE_2D.md) -------------------------
+	var sprite: AnimatedSprite2D = creature.get_node_or_null("Body") as AnimatedSprite2D
+	_check(sprite != null, "Farfalho usa AnimatedSprite2D das sheets Blender")
+	if sprite != null:
+		var frames: SpriteFrames = sprite.sprite_frames
+		_check(frames != null and frames.has_animation("idle_down") and frames.has_animation("walk_side")
+			and frames.has_animation("happy_down") and frames.has_animation("tired_down"),
+			"animações idle/walk/happy/tired presentes nas sheets")
+		_check(frames.get_frame_count("walk_down") == 6, "walk_down tem 6 frames da sheet")
+		_check(sprite.is_playing(), "sprite animado tocando após o recrutamento (%s)" % sprite.animation)
+		creature.vigor = 0.05
+		await _wait(1.5)
+		_check(sprite.animation.begins_with("tired") or sprite.animation.begins_with("happy"),
+			"sprite reage ao vigor baixo (%s)" % sprite.animation)
+		creature.vigor = 1.0
+
 	# --- following ----------------------------------------------------------
 	player.teleport(World.CAMP)
 	creature.global_position = World.CAMP + Vector2(230, 40)

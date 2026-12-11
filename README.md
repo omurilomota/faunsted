@@ -2,6 +2,15 @@
 
 > Um lar em um mundo que ainda se recupera.
 
+> **Transição travada (2026-12-11): o alvo canônico agora é 2D top-down.**
+> Gameplay, colisão e navegação são 2D; a profundidade vem de modelos Blender
+> renderizados para sprites 2D (pipeline em `docs/PIPELINE_2D.md`, direção em
+> `docs/ART_DIRECTION.md`/`ART_BIBLE.md`, escopo em `docs/VERTICAL_SLICE.md`,
+> DEC-008..010 em `docs/DECISIONS.md`). O slice 3D documentado abaixo fica
+> preservado como histórico (tag `v0.5.0`) e **não** é a direção atual.
+> Para rodar o jogo 2D canônico: `godot --path prototype-2d` (loop completo
+> explorado em `prototype-2d/README.md`; smoke próprio `--headless --path prototype-2d -- --smoke`).
+
 **FAUNSTEAD** é um RPG 3D em terceira pessoa sobre *viver* — não apenas sobreviver — em uma pequena comunidade rural depois de uma catástrofe. O jogador tem uma casa, vizinhos com rotina própria, uma criatura que aprende a confiar nele e um mundo que muda de humor.
 
 Este repositório contém:

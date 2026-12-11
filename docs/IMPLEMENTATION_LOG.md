@@ -155,3 +155,10 @@ Sessão 2026-12-11 (hash registrado em `SESSION_LOG.md` ao commitar).
 
 ### Commit correspondente
 Ver VERSIONS.md (tag v0.5.0 no commit que encerra esta entrega).
+
+## 2026-12-11 — Transição 2D canônica: Fase 0 + piloto Farfalho
+### Implementado
+- Fase 0: ART_DIRECTION/ART_BIBLE/PIPELINE_2D/VERTICAL_SLICE + DEC-008/009/010 + README.
+- Piloto: build_farfalho_2d.py (poses idle4/walk6/happy6/tired4, 3 direções+flip, transparente), compose_farfalho_sheets.py, 4 sheets; integração AnimatedSprite2D com fallback SVG (creature.gd, creature_species.gd, farfalho.tres); 5 checks aditivos no smoke 2D.
+### Testes: import exit 0 (4s); smoke 2D 50/50 exit 0 (5s), grep error|warning = 0 ocorrências nas saídas observadas; --shot exit 0 (9s), shot_01/02/03 inspecionadas, shot_04 gerada sem inspeção visual nesta sessão.
+### Limitações: jogador/NPCs/cenário 2D ainda SVG provisório; sem vídeo/playtest humano/save/áudio/UI final; --perf não rodado.

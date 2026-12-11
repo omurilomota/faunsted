@@ -31,3 +31,8 @@
   modelo novo; performance com a floresta cheia em máquina modesta.
 - Com jogadores: primeira sessão (chegar, explorar, voltar para casa) e
   sessão longa de rotina (coleta→fabricação→cozinha→descanso).
+
+## 2026-12-11 — Impressão do agente: piloto 2D Farfalho (NÃO playtest humano)
+- Método: smoke 2D headless 50/50 + inspeção de frames Blender e de shot_01/02/03.
+- Observado: Farfalho renderizado legível (frente/perfil/cansado/feliz), integrado no Bosque e trabalhando na bancada.
+- Limitação: tempo humano jogado = 0; vídeo NÃO gravado (sem ferramenta de captura configurada); não é playtest de 20–30 min nem valida ritmo/sensação.

@@ -87,9 +87,15 @@ isso continua sendo commit normal no histórico.
   vídeo/cenários scriptados das interações não cobertas pelo smoke ficam
   para o lote seguinte (ver SESSION_LOG).
 
+## Transição 2D canônica — sem tag nova (decisão registrada)
+- Data: 2026-12-11 · Branch: `prototype-3d` · Commit: o que encerra esta entrada (ver git log).
+- Escopo: Fase 0 documental (DEC-008/009/010) + piloto Farfalho 2D renderizado do Blender integrado em `prototype-2d` (AnimatedSprite2D, fallback SVG).
+- Testes: import exit 0; smoke 2D 50/50; --shot 4 PNGs (3 inspecionadas). Sem playtest humano/vídeo/save-load — por isso SEM tag nova (regra: tag só em entrega grande verificada de ponta a ponta; fatia 20–30min não validada).
+- Limitações: resto da arte 2D provisória; Fases 2–7 plano em VERTICAL_SLICE.md.
+
 ## Próxima versão (prevista, ainda não entregue)
 
-Candidatas: lote de gameplay/lacunas (loja, fazenda, coleta, baú, bancada,
+Candidatas: Fase 2 da transição 2D (base de arte no padrão do piloto); além disso, lote de gameplay/lacunas (loja, fazenda, coleta, baú, bancada,
 rádio, mural, poço, diálogo/HUD — testar scriptado e implementar o que
 estiver pela metade), construções como sub-cenas próprias (começando pela
 cabana, depois mercearia/oficina) e/ou personagens rigados em Blender —

@@ -59,6 +59,11 @@ var _eyes: Sprite2D
 var _shadow: Sprite2D
 var _light: PointLight2D
 var _agent: NavigationAgent2D
+var _sprite: AnimatedSprite2D
+var _use_sheets := false
+var _sheet_dir := "down"
+var _sheet_flip := false
+var _happy_timer := 0.0
 
 var _player: Node2D
 var _state_time := 0.0
@@ -104,6 +109,60 @@ func _ready() -> void:
 	_set_state(State.IDLE)
 
 
+## Builds the Blender-rendered sheet sprite (docs/PIPELINE_2D.md) when the
+## species carries all four sheets. Leaves the legacy SVG visuals untouched
+## (only hidden) so a species without sheets behaves exactly as before.
+func _setup_sheet_sprite() -> void:
+	if species == null:
+		return
+	if species.idle_sheet == null or species.walk_sheet == null \
+			or species.happy_sheet == null or species.tired_sheet == null:
+		return
+	var frames := _build_sprite_frames()
+	if frames == null:
+		return
+	_sprite = AnimatedSprite2D.new()
+	_sprite.name = "Body"
+	_sprite.sprite_frames = frames
+	_sprite.scale = Vector2.ONE * species.sheet_sprite_scale
+	_sprite.position = Vector2(0, -15.9)
+	add_child(_sprite)
+	_use_sheets = true
+	_body.visible = false
+	_eyes.visible = false
+	_sprite.play("idle_down")
+
+
+func _build_sprite_frames() -> SpriteFrames:
+	var cell := int(species.sheet_cell_size)
+	if cell <= 0:
+		return null
+	var sheets := {
+		"idle": species.idle_sheet,
+		"walk": species.walk_sheet,
+		"happy": species.happy_sheet,
+		"tired": species.tired_sheet,
+	}
+	var fps := {"idle": 3.0, "walk": 8.0, "happy": 8.0, "tired": 2.0}
+	var rows := ["down", "up", "side"]
+	var frames := SpriteFrames.new()
+	for clip in sheets.keys():
+		var sheet: Texture2D = sheets[clip]
+		var cols := int(sheet.get_width() / cell)
+		for row in range(rows.size()):
+			var anim := "%s_%s" % [clip, rows[row]]
+			if not frames.has_animation(anim):
+				frames.add_animation(anim)
+			frames.set_animation_loop(anim, clip != "happy")
+			frames.set_animation_speed(anim, float(fps[clip]))
+			for col in range(cols):
+				var atlas := AtlasTexture.new()
+				atlas.atlas = sheet
+				atlas.region = Rect2i(col * cell, row * cell, cell, cell)
+				frames.add_frame(anim, atlas)
+	return frames
+
+
 func _roll_trait() -> CreatureTrait:
 	if species.trait_ids.size() == 0:
 		return null
@@ -131,6 +190,7 @@ func _build_visuals() -> void:
 	_light = Juice.make_light(species.glow_color, 0.45, 46.0)
 	_light.position = Vector2(0, -9)
 	add_child(_light)
+	_setup_sheet_sprite()
 
 	var proxy := InteractionProxy.new()
 	proxy.host = self
@@ -167,6 +227,7 @@ func get_prompt() -> String:
 
 func interact(actor: Node) -> void:
 	if recruited:
+		_happy_timer = 0.75
 		_emote("heart")
 		Bus.say(_random_chatter(), "info")
 		Juice.burst(get_parent(), position + Vector2(0, -20), species.glow_color, 6, 120.0)
@@ -181,6 +242,7 @@ func interact(actor: Node) -> void:
 		return
 
 	Inventory.remove(item_id, 1)
+	_happy_timer = 0.75
 	trust += 1
 	_emote("heart")
 	Bus.say(species.recruit_line, "info")
@@ -568,6 +630,9 @@ func _face_point(point: Vector2) -> void:
 
 func _animate(delta: float) -> void:
 	_anim_time += delta
+	if _use_sheets:
+		_animate_sheets(delta)
+		return
 	if absf(velocity.x) > 6.0:
 		_facing = signf(velocity.x)
 
@@ -612,6 +677,39 @@ func _animate(delta: float) -> void:
 	_eyes.flip_h = _body.flip_h
 	if _light:
 		_light.position.y = _body.position.y
+		_light.energy = 0.32 + 0.1 * sin(_anim_time * 2.3)
+
+
+## Sheet-driven presentation: clip follows state/velocity/vigor, direction
+## follows the dominant movement axis. The Blender profile render faces
+## screen-left, so moving right flips it horizontally (the 4th direction).
+func _animate_sheets(delta: float) -> void:
+	if _sprite == null:
+		return
+	if absf(velocity.x) > 6.0:
+		_facing = signf(velocity.x)
+	if velocity.length() > 6.0:
+		if absf(velocity.y) >= absf(velocity.x):
+			_sheet_dir = "down" if velocity.y >= 0.0 else "up"
+			_sheet_flip = false
+		else:
+			_sheet_dir = "side"
+			_sheet_flip = velocity.x > 0.0
+	var clip := "idle"
+	if _happy_timer > 0.0:
+		_happy_timer = maxf(0.0, _happy_timer - delta)
+		clip = "happy"
+	elif state == State.REST or state == State.TO_REST or vigor < REST_THRESHOLD:
+		clip = "tired"
+	elif velocity.length() > 6.0:
+		clip = "walk"
+	var anim := "%s_%s" % [clip, _sheet_dir]
+	if _sprite.animation != anim or not _sprite.is_playing():
+		_sprite.animation = anim
+		_sprite.play()
+	_sprite.flip_h = _sheet_flip and _sheet_dir == "side"
+	if _light:
+		_light.position.y = -19.0
 		_light.energy = 0.32 + 0.1 * sin(_anim_time * 2.3)
 
 

@@ -1,9 +1,13 @@
-[gd_resource type="Resource" load_steps=5 format=3]
+[gd_resource type="Resource" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/creature_species.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/farfalho_body.svg" id="2_body"]
 [ext_resource type="Texture2D" path="res://assets/sprites/farfalho_eyes_open.svg" id="3_eyes"]
 [ext_resource type="Texture2D" path="res://assets/sprites/farfalho_eyes_closed.svg" id="4_eyes_closed"]
+[ext_resource type="Texture2D" path="res://assets/sprites/farfalho/farfalho_idle.png" id="5_idle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/farfalho/farfalho_walk.png" id="6_walk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/farfalho/farfalho_happy.png" id="7_happy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/farfalho/farfalho_tired.png" id="8_tired"]
 
 [resource]
 script = ExtResource("1_script")
@@ -13,6 +17,12 @@ description = "Pequeno, redondo e coberto de musgo. Guarda energia numa semente 
 body_texture = ExtResource("2_body")
 eyes_open_texture = ExtResource("3_eyes")
 eyes_closed_texture = ExtResource("4_eyes_closed")
+idle_sheet = ExtResource("5_idle")
+walk_sheet = ExtResource("6_walk")
+happy_sheet = ExtResource("7_happy")
+tired_sheet = ExtResource("8_tired")
+sheet_cell_size = 128
+sheet_sprite_scale = 0.4
 glow_color = Color(0.95, 0.72, 0.38, 1)
 sprite_scale = 1.25
 move_speed = 64.0

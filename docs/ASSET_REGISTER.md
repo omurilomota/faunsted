@@ -39,3 +39,7 @@ Nota: a importação do Godot também extrai cópias `assets/models/nature/
 
 Personagem do jogador, NPCs, mercearia, oficina, casas simples, poço, cercas,
 móveis restantes: `scripts/art/model_kit.gd`. Migração gradual planejada (ver ROADMAP). (Na v0.5, poço/banco/lampião/quadro da praça migraram para Blender.)
+
+## Piloto 2D — Farfalho (render 3D→2D, 2026-12-11)
+| Farfalho 2D (sheets) | criatura 2D | Blender 5.0.1 ortográfico + Cycles CPU 16 amostras; composição PIL | `farfalho_2d.blend`, `build_farfalho_2d.py`, `compose_farfalho_sheets.py` | `prototype-2d/assets/sprites/farfalho/farfalho_{idle,walk,happy,tired}.png` (128px/célula, 3 linhas down/up/side+flip) | Piloto integrado em `AnimatedSprite2D`; SVG antigo fallback quando sheets ausentes |
+Tempos crus medidos: modelagem+animação+render 28s (T0=1797006853→1797006881, 60 frames 320px, incl. startup); composição PIL 1s (1797006895→1797006896); import Godot 4s. Integração Godot não medida separadamente.

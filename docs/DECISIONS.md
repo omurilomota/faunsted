@@ -57,3 +57,44 @@ Justificativa · Consequências · Status.
 - Decisão: `render_preview()` usa Cycles CPU, 24 amostras, com flag
   `SKIP_PREVIEW=1` para rebuilds rápidos.
 - Origem: IA. Status: aprovada.
+
+## DEC-008 — Alvo canônico é 2D top-down com sprites renderizados de 3D
+- Data: 2026-12-11.
+- Contexto: documento de transição colado pelo responsável trava o jogo como
+  2D top-down (gameplay/colisão/navegação 2D) com peso/sombreado de 3D via
+  render ortográfico no Blender; `prototype-2d/` já provava o loop completo
+  (45/45 no smoke próprio) e o slice 3D era o desvio de escopo.
+- Decisão: o desenvolvimento canônico passa a ser o 2D top-down; arte de
+  personagem/criatura nasce no Blender e é renderizada para sprite sheets
+  transparentes (3 azimutes + flip = 4 direções), integrada com
+  `AnimatedSprite2D`. Alternativa vetorial/SVG fica como fallback de
+  migração, não como arte final. Detalhe em `ART_DIRECTION.md`/
+  `ART_BIBLE.md`/`PIPELINE_2D.md`; escopo e aceite em `VERTICAL_SLICE.md`.
+- Origem: responsável (texto colado + 'voce decide tudo').
+- Status: aprovada e em execução (Fase 0 feita; piloto Fase 1 em curso).
+
+## DEC-009 — Slice 3D preservado como histórico; nada é apagado
+- Data: 2026-12-11.
+- Decisão: `scenes/main/main.tscn` 3D, `assets/models/`, histórico git e tags
+  `v0.1.0`..`v0.5.0` ficam intocados como referência histórica. A branch
+  `prototype-3d` continua sendo a branch de trabalho do repo nesta entrega —
+  renomear/migrar branch é decisão de repo fora deste escopo e não será feita
+  sozinho. O pipeline Blender 3D (`blib.py`, `build_*.py`, `.blend/.glb` da
+  praça/natureza) segue reutilizável como biblioteca de modelagem para o
+  pipeline 2D, sem reescrever o jogo 3D publicado.
+- Origem: responsável (preservar protótipo/histórico) + IA. Status: aprovada.
+
+## DEC-010 — O piloto do Farfalho 2D é a régua de qualidade para todo asset futuro
+- Data: 2026-12-11.
+- Contexto: o risco principal do documento de transição é consistência — um
+  asset bom ao lado de um médio vira colagem. 'Impecável' é padrão verificável
+  (paleta fechada, célula/pivô travados, fonte `.blend` versionada, validação
+  por smoke+shot), não adjetivo.
+- Decisão: nenhum asset novo entra na build 2D sem passar pelo mesmo
+  pipeline e pela mesma régua do piloto (Fase 1). SVG/primitiva antiga só
+  permanece onde ainda não houve migração, declarada como provisória nos
+  docs — nunca como arte final. Se o piloto reprovar na validação
+  (import/smoke/shot inspecionado), a alegação de viabilidade é rebaixada e
+  registrada, não disfarçada.
+- Origem: responsável (critério do documento colado) + IA (operacionalização).
+- Status: aprovada; régua aplicada a partir do piloto Farfalho 2D.

@@ -71,3 +71,9 @@ Datas ISO; horário America/Sao_Paulo.
 - Commit final: registrado no corpo da mensagem de encerramento da sessão.
 - Próximo passo: Fase D — vertical slice de qualidade (personagens em
   Blender com rig, prédios restantes, re-medir FPS/draw calls).
+
+## 2026-12-11 — Transição canônica 2D (Fase 0 + piloto Farfalho)
+- Branch prototype-3d sobre ec34337. 3D preservado como histórico (DEC-009); tags v0.1.0..v0.5.0 intocadas, nenhuma nova.
+- Feito/verificado: docs Fase 0, Blender 28s/60 frames, PIL 1s, import/smoke 50/50/shot com inspeção.
+- Não validado: vídeo (limitação declarada), playtest humano 20-30min, save/load, áudio, UI final, outras criaturas.
+- Próxima ação única: Fase 2 — base de arte no padrão do piloto (tileset/vegetação + jogador renderizado).
