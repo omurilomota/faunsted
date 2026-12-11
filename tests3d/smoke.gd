@@ -1,0 +1,160 @@
+extends Node
+## Headless integration test for the 3D vertical slice.
+## Run with: godot --headless --path . -- --smoke
+
+var _checks := 0
+var _passed := 0
+var _failures: Array[String] = []
+
+
+func _ready() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await _run()
+	_finish()
+
+
+func check(label: String, condition: bool) -> void:
+	_checks += 1
+	if condition:
+		_passed += 1
+		print("  ok    ", label)
+	else:
+		_failures.append(label)
+		print("  FAIL  ", label)
+
+
+func _run() -> void:
+	var main := get_parent()
+	var village: VillageWorld = main.village
+	var player: Player3D = main.player
+
+	print("== mundo ==")
+	check("terreno construído", village.terrain != null)
+	check("seis construções", village.houses.size() == 6)
+	check("jogador instanciado", player != null)
+	check("câmera em terceira pessoa", main.camera_rig != null and not main.camera_rig.first_person)
+	check("três moradores", village.villagers.size() == 3)
+	check("criatura presente", village.creature != null)
+	check("jogador sobre o chão", player.is_on_floor() or player.global_position.y > -1.0)
+
+	print("== relógio e necessidades ==")
+	var hour_before := WorldClock.hour
+	WorldClock.advance(2.0)
+	check("relógio avança", WorldClock.hour > hour_before or WorldClock.day > 1)
+	check("fase do dia válida", WorldClock.phase() in ["manhã", "tarde", "noite", "madrugada"])
+	var hunger_before := Needs.hunger
+	WorldClock.advance(1.0)
+	check("fome decai com o tempo", Needs.hunger < hunger_before)
+	var energy_before := Needs.energy
+	Needs.sleep(6.0)
+	check("dormir recupera energia", Needs.energy > energy_before)
+	check("dormir reduz fadiga", Needs.fatigue < 5.0)
+
+	print("== inventário ==")
+	Inventory.add("wood", 3)
+	check("adiciona madeira", Inventory.count("wood") >= 3)
+	check("remove madeira", Inventory.remove("wood", 2) and Inventory.count("wood") >= 1)
+	check("não remove o que não tem", not Inventory.remove("diamond", 1))
+	var thirst_before := Needs.thirst
+	Inventory.add("water", 1)
+	check("beber água restaura sede", Inventory.use("water") and Needs.thirst >= thirst_before)
+
+	print("== moradores ==")
+	for villager in village.villagers:
+		print("   %s em %s (alvo %s, oculto=%s)" % [
+			villager.id, villager.global_position, villager._target, villager._hidden])
+	WorldClock.set_hour(10.0)
+	await get_tree().create_timer(0.4).timeout
+	var ivo: Villager = null
+	for villager in village.villagers:
+		if villager.id == "ivo":
+			ivo = villager
+	check("Ivo existe", ivo != null)
+	if ivo != null:
+		check("Ivo está perto da oficina às 10h",
+			ivo.global_position.distance_to(VillageLayout.waypoint("workshop_bench")) < 6.0)
+		check("Ivo visível durante o dia", ivo.rig.visible)
+	var positions: Array[Vector3] = []
+	for villager in village.villagers:
+		positions.append(villager.global_position)
+	WorldClock.set_hour(12.6)
+	await get_tree().create_timer(2.0).timeout
+	var moved := 0
+	for i in range(village.villagers.size()):
+		if village.villagers[i].global_position.distance_to(positions[i]) > 0.15:
+			moved += 1
+	check("moradores se deslocam quando o horário muda", moved >= 1)
+
+	print("== interação ==")
+	var house := village._house("player_house")
+	check("casa do jogador existe", house != null)
+	var bed := house.get_node_or_null("BedUse") as Interactable
+	check("cama é interativa", bed != null)
+	if bed != null:
+		player.teleport(house.to_global(Vector3(-2.2, 0.2, -0.6)))
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		var found := false
+		for area in player._probe.get_overlapping_areas():
+			if area == bed:
+				found = true
+		check("sonda encontra a cama", found)
+		var hour_sleep := WorldClock.hour
+		bed.use(player)
+		await get_tree().create_timer(2.6).timeout
+		check("dormir avança o relógio", WorldClock.hour != hour_sleep or WorldClock.day > 1)
+		check("controles voltam após dormir", not player.controls_locked)
+
+	print("== criatura ==")
+	var creature: Farfalho = village.creature
+	check("Farfalho tem confiança inicial zero", creature.trust < 1.0)
+	Inventory.add("berry", 4)
+	player.teleport(creature.global_position + Vector3(1.0, 0, 0))
+	await get_tree().physics_frame
+	var berries_before := Inventory.count("berry")
+	creature._cooldown = 0.0
+	creature.interact(player)
+	check("alimentar aumenta a confiança", creature.trust > 0.0)
+	check("alimentar consome a fruta", Inventory.count("berry") == berries_before - 1)
+	creature.trust = 99.0
+	creature._cooldown = 0.0
+	creature.interact(player)
+	check("confiança máxima domestica", creature.recruited)
+	check("criatura domesticada segue o jogador", creature.state == Farfalho.State.FOLLOW)
+
+	print("== evento ==")
+	Village.force_state(Village.State.CRISIS)
+	await get_tree().process_frame
+	check("crise fecha a mercearia", not Village.shop_open())
+	check("crise ergue a barricada", village.barricade.visible)
+	check("crise muda o clima", main.day_night._crisis > 0.5)
+	Village.force_state(Village.State.RECOVERY)
+	await get_tree().process_frame
+	check("recuperação reabre o comércio", Village.shop_open())
+	check("recuperação remove a barricada", not village.barricade.visible)
+	Village.force_state(Village.State.CALM)
+
+	print("== câmera ==")
+	main.camera_rig.toggle_view()
+	check("alterna para primeira pessoa", main.camera_rig.first_person)
+	main.camera_rig.toggle_view()
+	check("volta para terceira pessoa", not main.camera_rig.first_person)
+
+	print("== desempenho ==")
+	var nodes := get_tree().get_node_count()
+	print("   nós na cena: %d" % nodes)
+	check("cena abaixo de 4000 nós", nodes < 4000)
+
+
+func _finish() -> void:
+	print("")
+	if _failures.is_empty():
+		print("=== RESULTADO: %d/%d verificações passaram, 0 falha(s) ===" % [_passed, _checks])
+		get_tree().quit(0)
+	else:
+		print("=== RESULTADO: %d/%d verificações passaram, %d falha(s) ===" % [
+			_passed, _checks, _failures.size()])
+		for failure in _failures:
+			print("   - ", failure)
+		get_tree().quit(1)
