@@ -188,7 +188,7 @@ godot --headless --path . -- --smoke
 
 **Resultado: 38/38 verificações, 0 falhas.** Cobre: construção do mundo, seis edificações, jogador, câmera, três moradores, criatura, relógio e fases, decaimento de fome, sono (energia e fadiga), inventário (adicionar, remover, recusar item inexistente, consumir), deslocamento dos moradores com a mudança de horário, presença de Ivo na oficina às 10h, sonda de interação encontrando a cama, sono avançando o relógio e devolvendo o controle, alimentar e domesticar o Farfalho, os quatro estados do evento (mercearia, barricada, clima), alternância de câmera e contagem de nós.
 
-Verificações visuais: capturas em `tests3d/` (casa, praça, floresta, NPC, criatura, noite) geradas por `-- --shot`, revisadas durante o desenvolvimento. As capturas em `tests3d/mobile/` confirmam a paridade visual do renderizador Mobile.
+Verificações visuais: capturas em `tests3d/` (casa, praça, floresta, NPC, criatura, primeira pessoa e noite) geradas por `-- --shot`, revisadas durante o desenvolvimento. As capturas em `tests3d/mobile/` confirmam a paridade visual do renderizador Mobile.
 
 Desempenho: `-- --perf` imprime FPS médio, nós, draw calls e objetos.
 

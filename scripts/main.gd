@@ -78,6 +78,15 @@ func _take_shots() -> void:
 	camera_rig.snap_behind(Vector3(0, 0, -1))
 	await get_tree().create_timer(1.0).timeout
 	await _capture("shot_creature")
+	WorldClock.set_hour(10.0)
+	player.teleport(Vector3(0, 0, 7.5))
+	camera_rig.snap_behind(Vector3(0, 0, -1))
+	camera_rig.toggle_view()
+	player.rig.visible = false
+	await get_tree().create_timer(0.8).timeout
+	await _capture("shot_first_person")
+	camera_rig.toggle_view()
+	player.rig.visible = true
 	WorldClock.set_hour(21.0)
 	player.teleport(Vector3(0, 0, 7.5))
 	camera_rig.snap_behind(Vector3(0, 0, -1))
