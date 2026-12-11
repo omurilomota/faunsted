@@ -66,8 +66,31 @@ isso continua sendo commit normal no histórico.
   `Village/Generated`; interior do HUD em `hud.gd _build()`; ERR-007/008
   abertos (ver `ERRORS_AND_WARNINGS.md`).
 
+## v0.5.0 — Praça em Blender + fix do glitch ao andar
+
+- **Data:** 2026-12-11 · **Branch:** `prototype-3d`
+- **Commit:** `1babe3d` ✨ feat(3d): praça em Blender e fix do glitch ao andar (v0.5)
+- **Escopo:** modelos Blender reais da praça (`build_plaza.py` + `.blend` +
+  `.glb` em `assets/models/plaza/`): poço de pedra com telhado/manivela/balde,
+  banco de réguas com ferro, lampião com vidro via material compartilhado e
+  luz no grupo `lamp_light`, quadro de avisos com papéis. Footprints,
+  colisores e gameplay preservados; primitivas do `ModelKit` seguem como
+  fallback. Fix BUG-008: follow da câmera em `_physics_process`,
+  `physics_interpolation=true` e `floor_snap_length` dinâmico (0.6/0.0).
+- **Testes (registrados nesta entrega):** previews Blender aprovados;
+  import headless exit 0; smoke 40/40 (1965 nós, exit 0); `--shot` com
+  `shot_plaza`/`shot_night` inspecionadas e aprovadas (modelos em cena,
+  lampião aceso à noite). `--perf` NÃO rodado — sem FPS novo a declarar.
+- **Limitações conhecidas:** personagens/NPCs e demais construções seguem
+  procedurais (`model_kit.gd`); sem LODs; ERR-007 (lambda capture freed x2)
+  e ERR-008 (ObjectDB leaked x8, subiu de 6) ABERTOS, não bloqueantes;
+  vídeo/cenários scriptados das interações não cobertas pelo smoke ficam
+  para o lote seguinte (ver SESSION_LOG).
+
 ## Próxima versão (prevista, ainda não entregue)
 
-Candidata a **v0.5.0**: construções como sub-cenas próprias (começando pela
+Candidatas: lote de gameplay/lacunas (loja, fazenda, coleta, baú, bancada,
+rádio, mural, poço, diálogo/HUD — testar scriptado e implementar o que
+estiver pela metade), construções como sub-cenas próprias (começando pela
 cabana, depois mercearia/oficina) e/ou personagens rigados em Blender —
 somente quando implementado e testado. Ver `ROADMAP.md`.
