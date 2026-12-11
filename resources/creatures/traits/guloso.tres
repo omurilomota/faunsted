@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_trait.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "guloso"
+display_name = "Guloso"
+description = "Trabalha com pressa para voltar aos arbustos. Rápido, mas cansa antes."
+work_speed_mult = 1.25
+vigor_drain_mult = 1.35
+chatter = PackedStringArray("Cheira frutas no ar.", "Trabalha de barriga vazia, reclama baixinho.", "Já está pensando no próximo lanche.")

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/gather_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tree.svg" id="2_texture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tree_stump.svg" id="3_depleted"]
+
+[resource]
+script = ExtResource("1_script")
+id = "arvore"
+display_name = "Árvore de Orvalho"
+item_id = "madeira"
+amount_per_gather = 1
+capacity = 4
+regrow_time = 26.0
+texture = ExtResource("2_texture")
+depleted_texture = ExtResource("3_depleted")
+collider_size = Vector2(20, 12)
+collider_offset = Vector2(0, -6)
+prompt_verb = "Coletar madeira"

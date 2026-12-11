@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_species.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/farfalho_body.svg" id="2_body"]
+[ext_resource type="Texture2D" path="res://assets/sprites/farfalho_eyes_open.svg" id="3_eyes"]
+[ext_resource type="Texture2D" path="res://assets/sprites/farfalho_eyes_closed.svg" id="4_eyes_closed"]
+
+[resource]
+script = ExtResource("1_script")
+id = "farfalho"
+display_name = "Farfalho"
+description = "Pequeno, redondo e coberto de musgo. Guarda energia numa semente que brilha no peito. Desconfiado com estranhos, incapaz de resistir a uma fruta."
+body_texture = ExtResource("2_body")
+eyes_open_texture = ExtResource("3_eyes")
+eyes_closed_texture = ExtResource("4_eyes_closed")
+glow_color = Color(0.95, 0.72, 0.38, 1)
+sprite_scale = 1.25
+move_speed = 64.0
+wander_radius = 110.0
+base_work_speed = 1.0
+vigor_drain = 0.022
+recruit_item_id = "fruta"
+trust_required = 3
+recruit_line = "O Farfalho estica o pescoço na direção da fruta."
+recruited_line = "O Farfalho cheira sua mão e decide que você serve."
+individual_names = PackedStringArray("Pingo", "Orvalho", "Musgo", "Sereno")
+trait_ids = PackedStringArray("guloso", "curioso", "calmo")

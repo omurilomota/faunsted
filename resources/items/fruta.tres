@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/fruta.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = "fruta"
+display_name = "Fruta"
+description = "Bagas doces. Criaturas adoram, e algumas só confiam em quem as oferece."
+icon = ExtResource("2_icon")
+category = "material"

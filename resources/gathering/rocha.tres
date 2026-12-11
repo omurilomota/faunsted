@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/gather_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/rock.svg" id="2_texture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/rock_depleted.svg" id="3_depleted"]
+
+[resource]
+script = ExtResource("1_script")
+id = "rocha"
+display_name = "Rocha de Ardósia"
+item_id = "pedra"
+amount_per_gather = 1
+capacity = 3
+regrow_time = 32.0
+texture = ExtResource("2_texture")
+depleted_texture = ExtResource("3_depleted")
+collider_size = Vector2(38, 14)
+collider_offset = Vector2(0, -7)
+prompt_verb = "Coletar pedra"

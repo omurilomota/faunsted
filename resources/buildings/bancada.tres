@@ -1,0 +1,36 @@
+[gd_resource type="Resource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/workbench.svg" id="2_texture"]
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="3_recipe"]
+
+[sub_resource type="Resource" id="Recipe_tabua"]
+script = ExtResource("3_recipe")
+id = "tabua"
+display_name = "Tábua de Musgo"
+output_item_id = "tabua"
+output_amount = 1
+duration = 8.0
+cost = {
+"madeira": 2
+}
+verb = "Aplainar"
+
+[resource]
+script = ExtResource("1_script")
+id = "bancada"
+display_name = "Bancada de Trabalho"
+description = "Uma criatura aplaina madeira aqui. Consome 2 Madeiras por ciclo e entrega 1 Tábua."
+cost = {
+"madeira": 5,
+"pedra": 3
+}
+texture = ExtResource("2_texture")
+footprint = Vector2(60, 30)
+collider_size = Vector2(54, 16)
+collider_offset = Vector2(0, -6)
+accent = Color(0.95, 0.72, 0.38, 1)
+max_workers = 1
+recipe = SubResource("Recipe_tabua")
+rest_spot = false
+work_slot_offset = Vector2(-34, 4)

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/building_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/nest.svg" id="2_texture"]
+
+[resource]
+script = ExtResource("1_script")
+id = "ninho"
+display_name = "Ninho de Musgo"
+description = "Um canto macio para as criaturas dormirem. Elas descansam muito mais rápido ao lado de um ninho."
+cost = {
+"tabua": 4,
+"fruta": 2
+}
+texture = ExtResource("2_texture")
+footprint = Vector2(44, 24)
+collider_size = Vector2(36, 12)
+collider_offset = Vector2(0, -4)
+accent = Color(0.56, 0.83, 0.75, 1)
+max_workers = 0
+rest_spot = true
+work_slot_offset = Vector2(0, 12)
