@@ -135,6 +135,20 @@ func _run() -> void:
 	check("recuperação remove a barricada", not village.barricade.visible)
 	Village.force_state(Village.State.CALM)
 
+	print("== input ==")
+	var press := InputEventKey.new()
+	press.physical_keycode = KEY_W
+	press.pressed = true
+	Input.parse_input_event(press)
+	await get_tree().process_frame
+	check("tecla W aciona move_forward", Input.is_action_pressed("move_forward"))
+	var release := InputEventKey.new()
+	release.physical_keycode = KEY_W
+	release.pressed = false
+	Input.parse_input_event(release)
+	await get_tree().process_frame
+	check("soltar W encerra o movimento", not Input.is_action_pressed("move_forward"))
+
 	print("== câmera ==")
 	main.camera_rig.toggle_view()
 	check("alterna para primeira pessoa", main.camera_rig.first_person)
