@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/creatures/creature.gd" id="1_script"]
+
+[sub_resource type="CircleShape2D" id="Circle_body"]
+radius = 8.0
+
+[node name="Farfalho" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1_script")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6)
+shape = SubResource("Circle_body")
