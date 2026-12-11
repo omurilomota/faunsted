@@ -223,7 +223,7 @@ Resources e sinais do `Bus`.
 
 ## 7. Testes executados
 
-`godot --headless --path . -- --smoke` — **43/43 verificações**, código de saída 0:
+`godot --headless --path . -- --smoke` — **45/45 verificações**, código de saída 0:
 
 - jogador e criatura instanciados; malha de navegação gerada (76 polígonos);
 - movimento real por input (67 px no teste);
