@@ -2,6 +2,13 @@
 
 Datas ISO; horário America/Sao_Paulo.
 
+## 2026-12-11 — Versionamento explícito (v0.1.0–v0.4.0)
+- Criado `docs/VERSIONS.md` com o mapa de versões e a regra de tagging.
+- Tags anotadas: `v0.2.0` em `cf23380`, `v0.3.0` em `4cbc587`,
+  `v0.4.0` em `8e387b0` (`v0.1.0` já existia em `382bf7d`).
+- Regra: tag só no commit que encerra uma grande entrega testada;
+  correções isoladas seguem como commit normal.
+
 ## 2026-12-11 — Cena principal real em main.tscn (árvore autoral)
 - Branch: `prototype-3d`.
 - Objetivo: transformar `main.tscn` em cena de jogo real e jogável, aberta
