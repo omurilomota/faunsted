@@ -32,6 +32,8 @@ func _handle_cmdline() -> void:
 		smoke.run(self)
 	elif "--shot" in args:
 		_capture_shots()
+	elif "--motion" in args:
+		_capture_motion()
 
 
 func _capture_shots() -> void:
@@ -80,6 +82,78 @@ func _capture_shots() -> void:
 		int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
 	get_tree().quit()
+
+
+## Motion harness: drives the real input map and captures viewport frames
+## every 0.12s into user://motion/<scenario>/ (outside the repo, deleted
+## after inspection). Scenarios: walks in the 4 directions (the recruited
+## creature follows in FOLLOW), idle, happy (forced interact) and tired
+## (forced low vigor). Run with a window, never --headless:
+##   godot --path . -- --motion
+func _capture_motion() -> void:
+	var root: String = ProjectSettings.globalize_path("user://motion")
+	DirAccess.make_dir_recursive_absolute(root)
+	print("[motion] frames -> %s" % root)
+	var creature: Node = world.creature
+	paint_motion_setup(creature)
+
+	# Walk the four directions in a square loop around the camp; the
+	# creature follows and exercises walk_down/walk_side/walk_up + flips.
+	var loop := [
+		["walk_down", "move_down"], ["walk_right", "move_right"],
+		["walk_up", "move_up"], ["walk_left", "move_left"],
+	]
+	for step_any in loop:
+		var step: Array = step_any
+		Input.action_press(str(step[1]))
+		await _capture_for(root, str(step[0]), 1.8)
+		Input.action_release(str(step[1]))
+		await get_tree().create_timer(0.15).timeout
+
+	# Idle: stand still and let the follower settle next to the player.
+	await _capture_for(root, "idle", 1.2)
+
+	# Happy: recruited interact() sets the non-looping happy timer (0.75s).
+	creature.interact(world.player)
+	await _capture_for(root, "happy", 0.9)
+
+	# Tired: low vigor sends the creature to REST/TO_REST, which the sheet
+	# animator maps to the tired clip.
+	creature.vigor = 0.05
+	await _capture_for(root, "tired", 1.5)
+	creature.vigor = 1.0
+
+	print("[motion] done")
+	Input.action_release("move_left")
+	Input.action_release("move_right")
+	Input.action_release("move_up")
+	Input.action_release("move_down")
+	get_tree().quit()
+
+
+## Recruit the creature so it follows the player, then park both at camp.
+func paint_motion_setup(creature: Node) -> void:
+	world.player.teleport(World.CAMP)
+	creature.global_position = World.CAMP + Vector2(80, 40)
+	Inventory.add("fruta", 3)
+	for i in range(creature.trust_required):
+		creature.interact(world.player)
+
+
+func _capture_for(root: String, scenario: String, seconds: float) -> void:
+	var dir := "%s/%s" % [root, scenario]
+	DirAccess.make_dir_recursive_absolute(dir)
+	var frames := int(seconds / 0.12)
+	var sprite: AnimatedSprite2D = world.creature.get_node_or_null("Body") as AnimatedSprite2D
+	for i in range(frames):
+		await get_tree().create_timer(0.12).timeout
+		var image := get_viewport().get_texture().get_image()
+		var path := "%s/f%02d.png" % [dir, i]
+		var err := image.save_png(path)
+		if err != OK:
+			print("[motion] ERRO save %s (err=%d)" % [path, err])
+	var anim: String = sprite.animation if sprite else "<sem sprite>"
+	print("[motion] %s: %d frames, animação final=%s" % [scenario, frames, anim])
 
 
 func _save_shot(name_ref: String) -> void:

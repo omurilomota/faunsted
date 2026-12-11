@@ -36,3 +36,8 @@
 - Método: smoke 2D headless 50/50 + inspeção de frames Blender e de shot_01/02/03.
 - Observado: Farfalho renderizado legível (frente/perfil/cansado/feliz), integrado no Bosque e trabalhando na bancada.
 - Limitação: tempo humano jogado = 0; vídeo NÃO gravado (sem ferramenta de captura configurada); não é playtest de 20–30 min nem valida ritmo/sensação.
+
+## 2026-12-11 — Inspecao em movimento via --motion (impressao do agente, nao playtest humano)
+- Harness novo captura sequencias do Farfalho andando nas 4 direcoes, idle, happy e tired; inspecionados frames soltos em tamanho real.
+- Observado: trocas de direcao/clip coerentes com o log `[motion]`; criatura pequena na tela (1280x720) — leitura fina da pose exige zoom de frame, nao foi feita nesta passada.
+- Limitacoes: tempo humano jogado continua 0; sem video; nao valida ritmo/sensacao de jogador.

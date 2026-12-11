@@ -162,3 +162,9 @@ Ver VERSIONS.md (tag v0.5.0 no commit que encerra esta entrega).
 - Piloto: build_farfalho_2d.py (poses idle4/walk6/happy6/tired4, 3 direções+flip, transparente), compose_farfalho_sheets.py, 4 sheets; integração AnimatedSprite2D com fallback SVG (creature.gd, creature_species.gd, farfalho.tres); 5 checks aditivos no smoke 2D.
 ### Testes: import exit 0 (4s); smoke 2D 50/50 exit 0 (5s), grep error|warning = 0 ocorrências nas saídas observadas; --shot exit 0 (9s), shot_01/02/03 inspecionadas, shot_04 gerada sem inspeção visual nesta sessão.
 ### Limitações: jogador/NPCs/cenário 2D ainda SVG provisório; sem vídeo/playtest humano/save/áudio/UI final; --perf não rodado.
+
+## 2026-12-11 — Harness --motion (evidencia em movimento, nao video)
+- `prototype-2d/scripts/main.gd`: modo `--motion` dirige o input real (action_press) em loop walk_down/right/up/left + idle + happy (interact pos-recrutamento) + tired (vigor=0.05), capturando a viewport a cada 0.12s em `user://motion/<cenario>/fNN.png` (fora do repo; exige janela, nao --headless).
+- Execucao: exit 0 em 12s; animacoes finais por cenario: walk_down/walk_side/walk_up/tired_side; happy expirou para idle_side ao fim da janela (timer 0.75s) — frames intermediarios capturados.
+- Inspecao: frames individuais em tamanho real + folha de contato PIL; card confirma `Descansando/Vigor 20%` no tired. Temporarios apagados apos inspecao; nada de video versionado.
+- Correcao de tipagem: primeira execucao falhou com parse error (inferencia Variant tratada como erro, main.gd:154) e timeout 90s; corrigido com tipo explicito e reexecutado com sucesso.
