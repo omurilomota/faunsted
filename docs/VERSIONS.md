@@ -93,6 +93,12 @@ isso continua sendo commit normal no histórico.
 - Testes: import exit 0; smoke 2D 50/50; --shot 4 PNGs (3 inspecionadas). Sem playtest humano/vídeo/save-load — por isso SEM tag nova (regra: tag só em entrega grande verificada de ponta a ponta; fatia 20–30min não validada).
 - Limitações: resto da arte 2D provisória; Fases 2–7 plano em VERTICAL_SLICE.md.
 
+## Fase 2 lote 1 — sem tag nova (lote parcial)
+- Data: 2026-12-11 · Branch: `prototype-3d` · Commit: o que encerra esta entrada (ver git log).
+- Escopo: jogador renderizado (sheets idle/walk) + 10 props de vegetacao no padrao do piloto, integrados com fallback SVG. Tileset, construcoes e NPCs Nara/Ivo/Tala seguem para lotes seguintes.
+- Testes: import exit 0 (5s); smoke 57/57 exit 0 (6s); --shot exit 0 (8s) inspecionado; --motion exit 0 (14s) frames inspecionados; grep error|warning = 0 nas saidas observadas. Sem playtest humano/video/save-load/audio/UI final — por isso SEM tag nova.
+- Limitacoes: Fase 2 continua parcial; glowshroom emissivo #8FE8D8 fora da paleta 16; --perf nao rodado.
+
 ## Próxima versão (prevista, ainda não entregue)
 
 Candidatas: Fase 2 da transição 2D (base de arte no padrão do piloto); além disso, lote de gameplay/lacunas (loja, fazenda, coleta, baú, bancada,

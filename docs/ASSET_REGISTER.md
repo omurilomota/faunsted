@@ -43,3 +43,12 @@ móveis restantes: `scripts/art/model_kit.gd`. Migração gradual planejada (ver
 ## Piloto 2D — Farfalho (render 3D→2D, 2026-12-11)
 | Farfalho 2D (sheets) | criatura 2D | Blender 5.0.1 ortográfico + Cycles CPU 16 amostras; composição PIL | `farfalho_2d.blend`, `build_farfalho_2d.py`, `compose_farfalho_sheets.py` | `prototype-2d/assets/sprites/farfalho/farfalho_{idle,walk,happy,tired}.png` (128px/célula, 3 linhas down/up/side+flip) | Piloto integrado em `AnimatedSprite2D`; SVG antigo fallback quando sheets ausentes |
 Tempos crus medidos: modelagem+animação+render 28s (T0=1797006853→1797006881, 60 frames 320px, incl. startup); composição PIL 1s (1797006895→1797006896); import Godot 4s. Integração Godot não medida separadamente.
+
+## Fase 2 lote 1 — jogador + vegetacao 2D (parcial, 2026-12-11)
+
+| Nome | Tipo | Origem | Fonte (.blend + script) | Exportado | Estado |
+|---|---|---|---|---|---|
+| Jogador 2D | personagem | Blender 5.0.1 Cycles ortografico transparente | `player_2d.blend`, `build_player_2d.py` (16s, T0=1797032651, 30 frames 320px) + `compose_player_sheets.py` (1s, T0=1797032667) | `prototype-2d/assets/sprites/player/player_idle.png` 512x384 (4 cols) + `player_walk.png` 768x384 (6 cols), celula 128 | Integrado (SheetBody idle/walk [down,up,side]+flip_h, escala 0.34; fallback SVG). Smoke 57/57, shot+motion inspecionados |
+| Vegetacao 2D (10 props) | props estaticos | Blender 5.0.1 Cycles ortografico transparente | `vegetation_2d.blend`, `build_vegetation_2d.py` (11s, T0=1797032790, 10 frames 480px) + `compose_vegetation_props.py` (margem 16px apos touches_edge na 1a execucao) | `prototype-2d/assets/sprites/{tree,tree_stump,rock,rock_depleted,bush,bush_depleted,fern,moss_stone,sapling,glowshroom}.png` (tree 192x256, sapling 128x160, demais 128x128; alfa 0-255) | Integrado (gather via GatherData.prop_scale; decors world.gd com fallback SVG). Tileset/construcoes/NPCs pendentes |
+
+Licenca: producao propria. Frames brutos (player2d_frames/, vegetation2d_frames/) NAO versionados.

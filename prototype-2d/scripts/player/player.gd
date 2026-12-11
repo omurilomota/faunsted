@@ -9,6 +9,16 @@ const SPEED := 168.0
 const TEX_DOWN := preload("res://assets/sprites/player_down.svg")
 const TEX_UP := preload("res://assets/sprites/player_up.svg")
 const TEX_SIDE := preload("res://assets/sprites/player_side.svg")
+## Blender-rendered sheets (Fase 2, docs/PIPELINE_2D.md). Rows are
+## [down, up, side]; the engine flips the profile row for the 4th direction.
+## When a sheet is missing the player falls back to the legacy SVG above.
+const IDLE_SHEET := preload("res://assets/sprites/player/player_idle.png")
+const WALK_SHEET := preload("res://assets/sprites/player/player_walk.png")
+const SHEET_CELL := 128
+## Foot line in the cell: art bottom sits at y=112, so at scale 0.34 the
+## center offset puts the feet on the node origin.
+const SHEET_SCALE := 0.34
+const SHEET_CENTER_Y := -15.9
 
 @onready var body: Sprite2D = $Body
 @onready var shadow: Sprite2D = $Shadow
@@ -23,12 +33,16 @@ var current_target: Interactable = null
 var _walk_time := 0.0
 var _idle_time := 0.0
 var _dust: CPUParticles2D
+var _sheet_sprite: AnimatedSprite2D = null
+var _sheet_dir := "down"
+var _sheet_flip := false
 
 
 func _ready() -> void:
 	add_to_group("player")
 	body.texture = TEX_DOWN
 	body.offset = Vector2(0, -15)
+	_setup_sheet_sprite()
 	shadow.texture = Juice.radial_texture(64)
 	shadow.scale = Vector2(0.3, 0.13)
 	shadow.modulate = Color(0.02, 0.05, 0.05, 0.45)
@@ -51,6 +65,49 @@ func _ready() -> void:
 	_dust.position = Vector2(0, -1)
 	_dust.z_index = -1
 	add_child(_dust)
+
+
+## Builds the Blender sheet sprite when both sheets are present. The legacy
+## Sprite2D stays in the scene (hidden) so removing the sheets restores the
+## old SVG look exactly, with no other code change.
+func _setup_sheet_sprite() -> void:
+	if IDLE_SHEET == null or WALK_SHEET == null:
+		return
+	var frames := _build_sprite_frames()
+	if frames == null:
+		return
+	_sheet_sprite = AnimatedSprite2D.new()
+	_sheet_sprite.name = "SheetBody"
+	_sheet_sprite.sprite_frames = frames
+	_sheet_sprite.scale = Vector2.ONE * SHEET_SCALE
+	_sheet_sprite.position = Vector2(0, SHEET_CENTER_Y)
+	add_child(_sheet_sprite)
+	body.visible = false
+	_sheet_sprite.play("idle_down")
+
+
+func _build_sprite_frames() -> SpriteFrames:
+	if SHEET_CELL <= 0:
+		return null
+	var sheets := {"idle": IDLE_SHEET, "walk": WALK_SHEET}
+	var fps := {"idle": 3.0, "walk": 8.0}
+	var rows := ["down", "up", "side"]
+	var frames := SpriteFrames.new()
+	for clip in sheets.keys():
+		var sheet: Texture2D = sheets[clip]
+		var cols := int(sheet.get_width() / SHEET_CELL)
+		for row in range(rows.size()):
+			var anim := "%s_%s" % [clip, rows[row]]
+			if not frames.has_animation(anim):
+				frames.add_animation(anim)
+			frames.set_animation_loop(anim, true)
+			frames.set_animation_speed(anim, float(fps[clip]))
+			for col in range(cols):
+				var atlas := AtlasTexture.new()
+				atlas.atlas = sheet
+				atlas.region = Rect2i(col * SHEET_CELL, row * SHEET_CELL, SHEET_CELL, SHEET_CELL)
+				frames.add_frame(anim, atlas)
+	return frames
 
 
 func _physics_process(delta: float) -> void:
@@ -76,6 +133,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_visuals(direction: Vector2) -> void:
+	if _sheet_sprite != null:
+		_update_sheet_visuals(direction)
+		return
+
 	if absf(facing.x) >= absf(facing.y) * 0.85:
 		body.texture = TEX_SIDE
 		body.flip_h = facing.x < 0.0
@@ -93,6 +154,36 @@ func _update_visuals(direction: Vector2) -> void:
 	else:
 		body.position.y = sin(_idle_time * 2.1) * 0.7
 		body.rotation = 0.0
+		shadow.scale = Vector2(0.3, 0.13)
+
+
+## Sheet-driven presentation: walk while moving, idle while standing.
+## Direction follows the dominant axis; the Blender profile faces
+## screen-left, so moving right flips it (the 4th direction). No procedural
+## bob/tilt on top of the animated sheet (double animation = robotic).
+func _update_sheet_visuals(direction: Vector2) -> void:
+	var moving := direction.length_squared() > 0.001
+	if moving:
+		if absf(direction.x) >= absf(direction.y) * 0.85:
+			_sheet_dir = "side"
+			_sheet_flip = direction.x > 0.0
+		elif direction.y < 0.0:
+			_sheet_dir = "up"
+			_sheet_flip = false
+		else:
+			_sheet_dir = "down"
+			_sheet_flip = false
+	var clip := "walk" if moving else "idle"
+	var anim := "%s_%s" % [clip, _sheet_dir]
+	if _sheet_sprite.animation != anim or not _sheet_sprite.is_playing():
+		_sheet_sprite.animation = anim
+		_sheet_sprite.play()
+	_sheet_sprite.flip_h = _sheet_flip and _sheet_dir == "side"
+	_sheet_sprite.position = Vector2(0, SHEET_CENTER_Y)
+	_sheet_sprite.rotation = 0.0
+	if moving:
+		shadow.scale = Vector2(0.3, 0.13)
+	else:
 		shadow.scale = Vector2(0.3, 0.13)
 
 

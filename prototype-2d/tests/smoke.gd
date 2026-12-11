@@ -98,6 +98,27 @@ func _run_loop() -> void:
 			"sprite reage ao vigor baixo (%s)" % sprite.animation)
 		creature.vigor = 1.0
 
+	# --- Fase 2: jogador e props renderizados no Blender --------------------
+	var player_sprite: AnimatedSprite2D = player.get_node_or_null("SheetBody") as AnimatedSprite2D
+	_check(player_sprite != null, "jogador usa AnimatedSprite2D das sheets Blender (Fase 2)")
+	if player_sprite != null:
+		var pframes: SpriteFrames = player_sprite.sprite_frames
+		_check(pframes != null and pframes.has_animation("idle_down") and pframes.has_animation("walk_side")
+			and pframes.has_animation("walk_up"), "jogador tem idle/walk em down/up/side")
+		_check(pframes.get_frame_count("walk_down") == 6 and pframes.get_frame_count("idle_down") == 4,
+			"jogador: walk com 6 frames e idle com 4")
+		Input.action_press("move_right")
+		await _wait(0.5)
+		Input.action_release("move_right")
+		_check(player_sprite.animation.begins_with("walk"), "jogador anda com walk ao mover (%s)" % player_sprite.animation)
+		await _wait(0.4)
+		_check(player_sprite.animation.begins_with("idle"), "jogador volta para idle parado (%s)" % player_sprite.animation)
+	var tree_data = Registry.gather("arvore")
+	_check(tree_data != null and tree_data.texture != null and tree_data.texture.resource_path.ends_with("tree.png"),
+		"árvore usa o PNG renderizado (Fase 2)")
+	_check(tree_data != null and tree_data.prop_scale > 0.0 and tree_data.prop_scale < 1.0,
+		"árvore tem prop_scale para caber na tela")
+
 	# --- following ----------------------------------------------------------
 	player.teleport(World.CAMP)
 	creature.global_position = World.CAMP + Vector2(230, 40)

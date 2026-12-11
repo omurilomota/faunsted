@@ -41,3 +41,8 @@
 - Harness novo captura sequencias do Farfalho andando nas 4 direcoes, idle, happy e tired; inspecionados frames soltos em tamanho real.
 - Observado: trocas de direcao/clip coerentes com o log `[motion]`; criatura pequena na tela (1280x720) — leitura fina da pose exige zoom de frame, nao foi feita nesta passada.
 - Limitacoes: tempo humano jogado continua 0; sem video; nao valida ritmo/sensacao de jogador.
+
+## 2026-12-11 — Impressao do agente: Fase 2 lote 1 jogador+vegetacao (NAO playtest humano)
+- Metodo: smoke 2D 57/57 + inspecao de shot_02_bosque e frames --motion walk_down/walk_right em tamanho real.
+- Observado: jogador renderizado andando (SheetBody walk_side/walk_down) junto ao Farfalho; arvores, rochas, arbusto, samambaias e cogumelos renderizados legiveis no Bosque; prompts de coleta seguem funcionando (smoke).
+- Limitacoes: tempo humano jogado = 0; frames inspecionados, nao video assistido; sem zoom fino de pose; ritmo/sensacao nao validados.

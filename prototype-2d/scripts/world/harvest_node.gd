@@ -10,6 +10,35 @@ var _sprite: Sprite2D
 var _body: StaticBody2D
 var _regrow_left := 0.0
 var _shake_tween: Tween
+var _variation_scale := 1.0
+
+
+## Canvas size the sprite is anchored in. Full and depleted Blender props
+## share one cell, so the swap never jumps; the legacy SVGs had separate
+## sizes, which prop_scale keeps proportional to the full texture.
+func _canvas_size(tex: Texture2D) -> Vector2:
+	if tex == null:
+		return Vector2.ZERO
+	if data.texture == null:
+		return Vector2(tex.get_width(), tex.get_height())
+	return Vector2(data.texture.get_width(), data.texture.get_height())
+
+
+func _display_size(tex: Texture2D) -> Vector2:
+	var canvas := _canvas_size(tex)
+	if tex == data.texture or data.texture == null:
+		return canvas * data.prop_scale
+	# Depleted legacy SVG: scale relative to the full texture size.
+	var ratio := float(tex.get_height()) / float(maxi(data.texture.get_height(), 1))
+	return canvas * data.prop_scale * ratio
+
+
+func _anchor_sprite(tex: Texture2D) -> void:
+	if _sprite == null or tex == null:
+		return
+	var disp := _display_size(tex)
+	_sprite.offset = Vector2(-disp.x / 2.0, -disp.y)
+	_sprite.scale = Vector2.ONE * _variation_scale
 
 
 func configure(gather_data: GatherData) -> void:
@@ -27,9 +56,10 @@ func _ready() -> void:
 	_sprite = Sprite2D.new()
 	_sprite.centered = false
 	_sprite.texture = data.texture
-	_sprite.offset = Vector2(-data.texture.get_width() / 2.0, -data.texture.get_height())
+	_anchor_sprite(data.texture)
 	add_child(_sprite)
 
+	var disp := _display_size(data.texture)
 	var shadow := Juice.make_shadow(data.collider_size.x * 1.5, data.collider_size.y * 1.4)
 	shadow.position = Vector2(0, -2)
 	add_child(shadow)
@@ -48,9 +78,9 @@ func _ready() -> void:
 
 	var zone := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
-	circle.radius = maxf(data.texture.get_width() * 0.45, 26.0)
+	circle.radius = maxf(disp.x * 0.45, 26.0)
 	zone.shape = circle
-	zone.position = Vector2(0, -data.texture.get_height() * 0.35)
+	zone.position = Vector2(0, -disp.y * 0.35)
 	add_child(zone)
 
 	remaining = data.capacity
@@ -61,7 +91,8 @@ func _ready() -> void:
 func apply_variation(scale_mul: float) -> void:
 	if _sprite == null:
 		return
-	_sprite.scale = Vector2.ONE * scale_mul
+	_variation_scale = scale_mul
+	_anchor_sprite(_sprite.texture)
 	var tone := randf_range(0.9, 1.06)
 	_sprite.modulate = Color(tone * 0.97, tone, tone * 0.94)
 
@@ -79,9 +110,10 @@ func interact(_actor: Node) -> void:
 	Inventory.add(data.item_id, data.amount_per_gather)
 	Bus.resource_gathered.emit(data.item_id, data.amount_per_gather)
 	Bus.say("+%d %s" % [data.amount_per_gather, Registry.item_name(data.item_id)], "pickup")
-	Juice.float_text(get_parent(), position + Vector2(0, -data.texture.get_height() - 6.0),
+	var disp := _display_size(data.texture)
+	Juice.float_text(get_parent(), position + Vector2(0, -disp.y - 6.0),
 		"+%d %s" % [data.amount_per_gather, Registry.item_name(data.item_id)], UiTheme.ACCENT)
-	Juice.burst(get_parent(), position + Vector2(0, -data.texture.get_height() * 0.45), UiTheme.ACCENT, 7, 140.0)
+	Juice.burst(get_parent(), position + Vector2(0, -disp.y * 0.45), UiTheme.ACCENT, 7, 140.0)
 	_shake()
 
 	if remaining <= 0:
@@ -101,6 +133,7 @@ func _shake() -> void:
 
 func _deplete() -> void:
 	_sprite.texture = data.depleted_texture
+	_anchor_sprite(data.depleted_texture)
 	interact_enabled = false
 	_regrow_left = data.regrow_time
 	Juice.float_text(get_parent(), position + Vector2(0, -20), "esgotado", UiTheme.TEXT_DIM, 11)
@@ -114,6 +147,8 @@ func _process(delta: float) -> void:
 	set_process(false)
 	remaining = data.capacity
 	_sprite.texture = data.texture
+	_anchor_sprite(data.texture)
 	interact_enabled = true
 	Juice.pop(_sprite, 1.08, 0.22)
-	Juice.burst(get_parent(), position + Vector2(0, -data.texture.get_height() * 0.4), UiTheme.GOOD, 6, 90.0)
+	var disp := _display_size(data.texture)
+	Juice.burst(get_parent(), position + Vector2(0, -disp.y * 0.4), UiTheme.GOOD, 6, 90.0)

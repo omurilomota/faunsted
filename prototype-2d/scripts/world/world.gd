@@ -153,7 +153,7 @@ func _build_boundaries() -> void:
 func _build_camp() -> void:
 	_add_decor(preload("res://assets/sprites/tent.svg"), CAMP + Vector2(-130, -56), 1.0)
 	_add_decor(preload("res://assets/sprites/logs.svg"), CAMP + Vector2(-104, 6), 1.0)
-	_add_decor(preload("res://assets/sprites/fern.svg"), CAMP + Vector2(-168, 42), 0.9)
+	_add_decor(_prop_texture("fern"), CAMP + Vector2(-168, 42), 0.9 * _prop_scale("fern"), preload("res://assets/sprites/fern.svg"))
 
 	_add_decor(preload("res://assets/sprites/campfire.svg"), CAMP + Vector2(-6, 10), 1.0)
 	campfire_flame = _add_decor(preload("res://assets/sprites/flame.svg"), CAMP + Vector2(-6, 6), _flame_base)
@@ -181,8 +181,9 @@ func _build_camp() -> void:
 	# A small camp marker made of stones.
 	for i in range(5):
 		var angle := TAU * float(i) / 5.0
-		_add_decor(preload("res://assets/sprites/moss_stone.svg"),
-			CAMP + Vector2(cos(angle) * 30.0, sin(angle) * 20.0 + 12.0), 0.7)
+		_add_decor(_prop_texture("moss_stone"),
+			CAMP + Vector2(cos(angle) * 30.0, sin(angle) * 20.0 + 12.0),
+			0.7 * _prop_scale("moss_stone"), preload("res://assets/sprites/moss_stone.svg"))
 
 
 func _build_props() -> void:
@@ -193,15 +194,15 @@ func _build_props() -> void:
 	for pos in BUSHES:
 		_add_gather("arbusto", pos, _rng.randf_range(0.95, 1.06))
 	for pos in FERNS:
-		_add_decor(preload("res://assets/sprites/fern.svg"), pos, _rng.randf_range(0.8, 1.15))
+		_add_decor(_prop_texture("fern"), pos, _rng.randf_range(0.8, 1.15) * _prop_scale("fern"), preload("res://assets/sprites/fern.svg"))
 	for pos in MOSS_STONES:
-		_add_decor(preload("res://assets/sprites/moss_stone.svg"), pos, _rng.randf_range(0.75, 1.0))
+		_add_decor(_prop_texture("moss_stone"), pos, _rng.randf_range(0.75, 1.0) * _prop_scale("moss_stone"), preload("res://assets/sprites/moss_stone.svg"))
 	for pos in SAPLINGS:
-		_add_decor(preload("res://assets/sprites/tree.svg"), pos, _rng.randf_range(0.5, 0.62))
+		_add_decor(_prop_texture("sapling"), pos, _rng.randf_range(0.5, 0.62) * _prop_scale("sapling") * 1.6, preload("res://assets/sprites/tree.svg"))
 	for pos in QUARRY_DEBRIS:
-		_add_decor(preload("res://assets/sprites/rock.svg"), pos, _rng.randf_range(0.5, 0.7))
+		_add_decor(_prop_texture("rock"), pos, _rng.randf_range(0.5, 0.7) * _prop_scale("rock") * 1.6, preload("res://assets/sprites/rock.svg"))
 	for pos in GLOWSHROOMS:
-		_add_decor(preload("res://assets/sprites/glowshroom.svg"), pos, _rng.randf_range(0.85, 1.15))
+		_add_decor(_prop_texture("glowshroom"), pos, _rng.randf_range(0.85, 1.15) * _prop_scale("glowshroom"), preload("res://assets/sprites/glowshroom.svg"))
 		var light := Juice.make_light(Color(0.55, 0.95, 0.85, 1.0), 0.5, 84.0)
 		light.position = pos + Vector2(0, -12)
 		add_child(light)
@@ -216,7 +217,40 @@ func _add_gather(gather_id: String, pos: Vector2, scale_mul: float = 1.0) -> Har
 	return node
 
 
-func _add_decor(texture: Texture2D, pos: Vector2, scale_mul: float = 1.0) -> Sprite2D:
+## Blender-rendered prop (Fase 2) by name, or null when absent so the
+## caller falls back to the legacy SVG (see _add_decor's third argument).
+func _prop_texture(prop: String) -> Texture2D:
+	var path := "res://assets/sprites/%s.png" % prop
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	return null
+
+
+## On-screen scale for a rendered prop: its canvas divided into the legacy
+## SVG display size it replaces (see GatherData.prop_scale). 1.0 when the
+## PNG is missing, so the SVG fallback keeps its exact old size.
+func _prop_scale(prop: String) -> float:
+	if _prop_texture(prop) == null:
+		return 1.0
+	match prop:
+		"fern":
+			return 44.0 / 128.0
+		"moss_stone":
+			return 34.0 / 128.0
+		"glowshroom":
+			return 26.0 / 128.0
+		"sapling":
+			return 80.0 / 128.0
+		"rock":
+			return 48.0 / 128.0
+	return 1.0
+
+
+func _add_decor(texture: Texture2D, pos: Vector2, scale_mul: float = 1.0, fallback: Texture2D = null) -> Sprite2D:
+	if texture == null:
+		texture = fallback
+	if texture == null:
+		return null
 	var sprite := Sprite2D.new()
 	sprite.texture = texture
 	sprite.centered = false

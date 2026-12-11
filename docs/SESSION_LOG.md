@@ -77,3 +77,9 @@ Datas ISO; horário America/Sao_Paulo.
 - Feito/verificado: docs Fase 0, Blender 28s/60 frames, PIL 1s, import/smoke 50/50/shot com inspeção.
 - Não validado: vídeo (limitação declarada), playtest humano 20-30min, save/load, áudio, UI final, outras criaturas.
 - Próxima ação única: Fase 2 — base de arte no padrão do piloto (tileset/vegetação + jogador renderizado).
+
+## 2026-12-11 — Fase 2 lote 1: jogador + vegetacao no padrao do piloto
+- Branch prototype-3d sobre ce5958e (harness --motion). 3D preservado; tags v0.1.0..v0.5.0 intocadas; sem tag nova (lote parcial).
+- Feito/verificado: geradores Blender jogador (16s/30 frames) + vegetacao 10 props (11s), composicao PIL com celulas travadas e checagem de alfa/borda, integracao player.gd (SheetBody idle/walk + flip, fallback SVG) e props PNG via GatherData.prop_scale/HarvestNode/world.gd decors com fallback SVG; import exit 0 (5s), smoke 57/57 exit 0 (6s), --shot exit 0 (8s) inspecionado shot_02, --motion exit 0 (14s) frames walk inspecionados; grep error|warning = 0 nas saidas observadas.
+- Limitacoes: sem playtest humano; sem video; tileset/construcoes/NPCs fora do lote; glowshroom emissivo fora da paleta 16; --perf nao rodado.
+- Proxima acao unica: continuar Fase 2 nos lotes seguintes (tileset/construcoes/NPCs) ou validar escala fina de sapling/debris em zoom antes de declarar base de arte completa.

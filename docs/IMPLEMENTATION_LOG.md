@@ -168,3 +168,19 @@ Ver VERSIONS.md (tag v0.5.0 no commit que encerra esta entrega).
 - Execucao: exit 0 em 12s; animacoes finais por cenario: walk_down/walk_side/walk_up/tired_side; happy expirou para idle_side ao fim da janela (timer 0.75s) — frames intermediarios capturados.
 - Inspecao: frames individuais em tamanho real + folha de contato PIL; card confirma `Descansando/Vigor 20%` no tired. Temporarios apagados apos inspecao; nada de video versionado.
 - Correcao de tipagem: primeira execucao falhou com parse error (inferencia Variant tratada como erro, main.gd:154) e timeout 90s; corrigido com tipo explicito e reexecutado com sucesso.
+
+## 2026-12-11 — Fase 2 (lote 1): jogador + vegetacao renderizados
+### Implementado
+- `build_player_2d.py` -> `player_2d.blend`, 30 frames 320px (16s, T0=1797032651); `compose_player_sheets.py` -> `player_idle.png` 512x384 (4 cols) + `player_walk.png` 768x384 (6 cols), celula 128, alfa 0-255, down distintos 3/4 idle e 5/6 walk (1s, T0=1797032667).
+- `player.gd`: `AnimatedSprite2D` "SheetBody" idle/walk [down,up,side]+flip_h, escala 0.34, centro Y -15.9 (pe nos pes); sem bob/tilt procedural sobre a sheet. Fallback SVG preservado quando sheets ausentes (limitacao: preload exige arquivo presente no import).
+- `build_vegetation_2d.py` -> `vegetation_2d.blend`, 10 frames 480px (11s, T0=1797032790); `compose_vegetation_props.py` -> 10 PNGs em `assets/sprites/` (celulas: tree 192x256, sapling 128x160, demais 128x128; alfa 0-255, sem tocar borda apos margem 16px; 1a execucao parou em tree com touches_edge=True, corrigido com margem e reexecutada exit 0).
+- Integracao: `GatherData.prop_scale` + `HarvestNode._display_size/_anchor_sprite` (full/depleted mesma celula canvas; legacy SVG mantido proporcional); tres `arvore/rocha/arbusto.tres` apontam PNG (arvore prop_scale 0.40625 display ~78x104; rocha 0.375 display 48x48 vs SVG 48x38; arbusto 0.3125 display 40x40 vs SVG 40x34); `world.gd` decors fern/moss_stone/sapling/rock/glowshroom via `_prop_texture/_prop_scale` com fallback SVG (sapling e quarry debris com multiplicador 1.6 sobre a escala do canvas - conferir no shot).
+### Testes (tempos crus, date +%s)
+- Import headless exit 0 em 5s (T0=1797033217); smoke 2D exit 0 em 6s (T0=1797033226): **57/57** (50 da base pos-piloto + 7 novos checks Fase 2: jogador AnimatedSprite2D presente, idle/walk down/up/side, walk 6 frames/idle 4, walk_side ao mover, idle_side parado, arvore PNG tree.png, arvore prop_scale); grep error|warning = 0 nas saidas de import/smoke/shot/motion observadas.
+- `--shot` exit 0 em 8s (T0=1797033237): shot_02_bosque inspecionada (arvores/rochas/arbusto/samambaias/cogumelos renderizados legiveis em cena); shot_01/03 geradas.
+- `--motion` exit 0 em 14s (T0=1797033264): 7 cenarios, frames inspecionados walk_down/walk_right (jogador SheetBody visivel andando junto ao Farfalho). Temporarios apagados.
+### Limitacoes
+- Sem playtest humano (tempo humano jogado = 0); sem video/playback validado (frames sequenciais inspecionados, nao assistidos como video); sem zoom fino de pose.
+- Tileset, construcoes e NPCs Nara/Ivo/Tala seguem fora deste lote (Fase 2 continua parcial); campfire/tenda/logs/flame seguem SVG.
+- Glowshroom usa emissivo #8FE8D8 fora da paleta fechada de 16 cores (ART_DIRECTION) - desvio registrado para revisao de paleta.
+- `--perf` nao rodado. Slice 3D e piloto Farfalho intocados.
