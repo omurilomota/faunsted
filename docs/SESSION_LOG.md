@@ -100,3 +100,8 @@ Datas ISO; horário America/Sao_Paulo.
 - Pedido do responsavel apos a ancora: membros separados do corpo; ligar ao corpo + mais detalhe. Ordem: jogador, arvores, travamento (ao jogar).
 - Feito/verificado: `build_player_2d.py` com ombros/quadris sobrepostos ao tronco, ombreiras, solas, fivela/botoes, aba da mochila; Blender 14s (T0=1797035963, 30 frames), composicao 0s; import 3s exit 0; smoke 62/62 exit 0 (6s); shot 9s e motion 15s (89 frames) inspecionados, incl. crop temporario apagado; grep error|warning = 0. `player.gd` intocado, fallback SVG preservado, sem tag nova.
 - Limitacoes: tempo humano jogado 0, sem video validado, `--perf` nao rodado. Proxima acao unica: lote das arvores menos "massinha" no mesmo pipeline; depois diagnostico medido do travamento ao jogar.
+
+## 2026-12-11 — DEC-012: direcao volta ao 3D
+- Responsavel colou diagnostico externo contra a trava 2D. Conferido no repo: DEC-008 trava 2D, DEC-011 registra reconfirmacao anterior, slice 3D preservado em v0.5.0; farfalho.gd/character_rig.gd confirmam animacao procedural sem clipes (diagnostico de producao procede; afirmacao de decisao unilateral nao esta provada no repo).
+- Perguntas com opcoes: "Voltar ao 3D" + "Farfalho-ancora 3D". Registrado DEC-012 (revoga DEC-008/011 sem apagar historico) e README invertido. prototype-2d/ preservado como historico, sem apagar nada.
+- Proxima acao unica: validar a base 3D (smoke/shot da raiz) e modelar o Farfalho-ancora 3D autoral com rig + animacao esqueletica; trocar o bob procedural so com clipe presente e fallback.

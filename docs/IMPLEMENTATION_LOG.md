@@ -217,3 +217,13 @@ Ver VERSIONS.md (tag v0.5.0 no commit que encerra esta entrega).
 - Import headless exit 0 em 3s; smoke exit 0 em 6s: **62/62**; grep error|warning = 0 em smoke/shot/motion.
 - `--shot` exit 0 em 9s; `--motion` exit 0 em 15s (7 cenarios/89 frames): inspecionados shot_01, walk_down/f05, walk_up/f05, idle/f03 e crop ampliado temporario do jogador em walk_down (apagado apos inspecao). Leitura: ombros/quadris sem separacao visivel do tronco em tamanho de jogo; ombreiras, peito creme, calca marrom escuros e botas/solas legiveis; mochila encostada. Rostinho segue pequeno em tamanho de jogo (ressalva herdada, nao bloqueia).
 - Limitacoes: tempo humano jogado = 0; sem video/playback validado; `--perf` nao rodado. Arvores "massinha" e travamento ao jogar seguem pendentes (proximos itens da ordem escolhida); nenhuma causa do travamento foi localizada ou afirmada ainda.
+
+## 2026-12-11 — Direcao revogada (DEC-012): volta ao 3D, Farfalho ancora
+### Pedido
+- Responsavel colou diagnostico externo pedindo revogar a trava 2D e voltar ao 3D terceira pessoa, com Farfalho-ancora autoral (low-poly flat + rig + animacao esqueletica idle/walk/interact/tired). Conferido no repo antes de executar: DEC-008 trava o 2D, DEC-011 registra reconfirmacao anterior do 2D, README contraditorio corrigido; `farfalho.gd` usa bob/squash procedural e `character_rig.gd` e procedural sem clipes importados (confirma o diagnostico de producao, nao a afirmacao de decisao unilateral).
+- Perguntado com opcoes: resposta "Voltar ao 3D" + "Farfalho-ancora 3D".
+### Implementado (registro)
+- DEC-012 em DECISIONS.md revoga DEC-008/011 sem apagar historico; README raiz: topo e tabela invertidos (raiz = canonico, prototype-2d/ = historico preservado). Nenhum codigo tocado ainda.
+- Inspecao da base 3D: `assets/models/creatures/farfalho.glb` existe; carregado por AssetLibrary.farfalho() em farfalho.gd (`Visual` escala 0.78 dentro de `Body`, luz `CoreLight`). Animacao atual: `_animate` procedural (bob por `_hop`, squash ao dormir). Humanoides: CharacterRig procedural (ModelKit.character), sem clipes.
+### Pendente
+- Validar base 3D (smoke/shot da raiz) e construir o Farfalho-ancora: novo gerador Blender com rig + 4 clipes esqueleticos exportados em glTF, flat shading, paleta de `scripts/art/palette.gd`; integracao em farfalho.gd trocando bob/squash procedural por AnimationPlayer quando o clipe existir, com fallback se ausente.

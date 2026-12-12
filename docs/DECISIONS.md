@@ -117,3 +117,25 @@ Justificativa · Consequências · Status.
   no padrão final, para medir os demais assets; o asset concreto será
   escolhido com o responsável antes de produzir. DEC-008 segue aprovada e
   ganha a confirmação datada acima; esta DEC-011 não apaga o histórico.
+
+## DEC-012 — Direção revogada: volta ao 3D em terceira pessoa; 2D fica preservado
+- Data: 2026-12-11.
+- Contexto: o responsável colou um diagnóstico externo que questiona a trava
+  2D (DEC-008/011). Conferido no repo antes de perguntar: o topo do README
+  trava o 2D como alvo canônico, a DEC-011 registra confirmação do 2D em
+  conversa anterior, e o slice 3D está preservado na tag v0.5.0 sem trabalho
+  novo. A afirmação do texto de que o agente decidiu sozinho não está provada
+  pelo repo (a DEC-011 diz o contrário); o que o repo confirma é o diagnóstico
+  de produção: o Farfalho 3D usa modelo Blender com bob/squash procedural no
+  corpo (`scripts/creatures/farfalho.gd`) e os humanoides usam o
+  `CharacterRig` procedural (`scripts/art/character_rig.gd`), sem animação
+  esquelética importada — blockout + procedural = "massinha".
+- Decisão: revogar a trava 2D da DEC-008/011. O alvo canônico volta a ser o
+  3D em terceira pessoa (slice na raiz). O `prototype-2d/` fica preservado
+  como histórico, sem apagar nada. O primeiro passo é um Farfalho-âncora 3D
+  autoral: modelo low-poly estilizado com flat shading, rig e animação
+  esquelética (idle/walk/interact/tired), na paleta fechada do slice 3D
+  (`scripts/art/palette.gd`). Esse asset vira a régua; o que não bater não
+  entra. DEC-008/010/011 ficam registrados como histórico desta decisão.
+- Origem: responsável (escolha direta nesta conversa, "Voltar ao 3D" +
+  "Farfalho-âncora 3D"). Status: **aprovada**.

@@ -2,14 +2,14 @@
 
 > Um lar em um mundo que ainda se recupera.
 
-> **Transição travada (2026-12-11): o alvo canônico agora é 2D top-down.**
-> Gameplay, colisão e navegação são 2D; a profundidade vem de modelos Blender
-> renderizados para sprites 2D (pipeline em `docs/PIPELINE_2D.md`, direção em
-> `docs/ART_DIRECTION.md`/`ART_BIBLE.md`, escopo em `docs/VERTICAL_SLICE.md`,
-> DEC-008..010 em `docs/DECISIONS.md`). O slice 3D documentado abaixo fica
-> preservado como histórico (tag `v0.5.0`) e **não** é a direção atual.
-> Para rodar o jogo 2D canônico: `godot --path prototype-2d` (loop completo
-> explorado em `prototype-2d/README.md`; smoke próprio `--headless --path prototype-2d -- --smoke`).
+> **Direção restaurada (2026-12-11, DEC-012): o alvo canônico volta a ser
+> 3D em terceira pessoa.** A trava 2D (DEC-008/011) foi revogada pelo
+> responsável; o `prototype-2d/` fica preservado como histórico, sem apagar
+> nada. O slice 3D da raiz volta a receber trabalho, começando pelo
+> Farfalho-âncora 3D autoral (low-poly, rig e animação esquelética).
+> Para rodar o jogo 3D canônico: `godot --path .` (slice na raiz; smoke
+> 3D `--headless --path . -- --smoke`). O 2D preservado roda com
+> `godot --path prototype-2d`.
 
 **FAUNSTEAD** é um RPG 3D em terceira pessoa sobre *viver* — não apenas sobreviver — em uma pequena comunidade rural depois de uma catástrofe. O jogador tem uma casa, vizinhos com rotina própria, uma criatura que aprende a confiar nele e um mundo que muda de humor.
 
@@ -17,8 +17,8 @@ Este repositório contém:
 
 | Caminho | O que é |
 | --- | --- |
-| raiz | **Histórico preservado** — slice 3D (tag `v0.5.0`); não é a direção atual e não recebe trabalho novo |
-| `prototype-2d/` | **Jogo canônico atual** — 2D top-down; rodar com `godot --path prototype-2d` |
+| raiz | **Jogo canônico atual** — slice 3D em terceira pessoa (base tag `v0.5.0`, direção restaurada pela DEC-012) |
+| `prototype-2d/` | **Histórico preservado** — 2D top-down (DEC-008/011 revogadas pela DEC-012); rodar com `godot --path prototype-2d` |
 
 ---
 
