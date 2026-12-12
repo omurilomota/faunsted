@@ -103,7 +103,7 @@ REABERTO · NÃO REPRODUZIDO · ADIADO.
 - Observado (sintomas 3/4 do responsavel + auditoria): barras da HUD so atualizam no _ready.
 - Causa localizada: `Bus.needs_changed` tem ouvinte no hud.gd, mas ninguem o emite; needs.gd emite o sinal proprio `changed` (e well.gd tambem), que a HUD nunca escuta.
 - Correcao proposta (lote B, 1 linha): needs.gd conectar/emitir `Bus.needs_changed` junto de cada `changed.emit()` (ou hud.gd escutar Needs.changed). Nao aplicada: ordem A antes de B.
-- Status: **ABERTO** (causa provada no codigo; correcao pendente de lote).
+- Status: **CORRIGIDO** (2026-12-11, lote B3: ponte em needs.gd; smoke 40/40 + shot; sem playtest humano).
 
 ## BUG-012 — Travamento em partes do mapa (A2, causa nao reproduzida)
 - Data: 2026-12-11 · Categoria: movimento/colisao · Gravidade: media

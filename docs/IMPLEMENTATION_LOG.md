@@ -261,3 +261,11 @@ Ver VERSIONS.md (tag v0.5.0 no commit que encerra esta entrega).
 - Final: import exit 0 em 3s; smoke exit 0 em 6s, **40/40** (grep error|warning = 3 ocorrencias, todas herdadas ERR-007 lambda x2 + ERR-008 ObjectDB 6; 1a rodada com SSAO tinha 4, removida). `--shot` exit 0 em 9s, grep = 0; inspecionadas shot_plaza (chao com variacao, sem reflexo plastico), shot_house (interior legivel, sem forro), shot_forest (terreno/caminho). Demais shots geradas sem inspecao individual declarada.
 - Limites honestos: tempo humano jogado = 0 (sem playtest humano); travamento ao jogar nao reproduzido; kill plane/paredes validados por codigo+smoke, nao por queda manual em jogo; close do Farfalho-ancora em jogo segue pendente; `--perf` nao rodado. Sem tag nova (lote parcial). Sujeira pre-existente declarada: `source_assets/blender/*.import` nao versionados, fora do commit.
 
+
+## 2026-12-11 — B3: HUD de necessidades em tempo real (lote B, item 1)
+### Implementado
+- `needs.gd _ready()`: `changed.connect(func(): Bus.needs_changed.emit())`. A HUD ja escutava `Bus.needs_changed` -> `_update_needs()`; faltava o emissor (BUG-011). O relogio ja emitia `Bus.time_changed`/`phase_changed` e a HUD ja atualizava (parte de ciclo de dia ligada).
+### Testes (tempos crus)
+- Import exit 0 em 4s; smoke exit 0 em 6s, **40/40** (grep error|warning = 3, herdados ERR-007 x2 + ERR-008). `--shot` exit 0 em 9s (grep = 1, so ERR-008); shot_plaza inspecionada (barras CONDIÇÃO presentes). Atualizacao em tempo real nao e visivel em foto estatica: validada por smoke + ligacao de sinais no codigo, sem playtest humano.
+### Limites
+- Tempo humano jogado = 0. HUD com identidade nova (Theme/painel por fase do dia) segue pendente; esta correcao e so a ponte de sinais.

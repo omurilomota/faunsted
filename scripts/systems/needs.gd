@@ -17,6 +17,9 @@ const DECAY := {"hunger": 3.4, "thirst": 4.6, "energy": 1.6, "fatigue": 3.2}
 
 func _ready() -> void:
 	WorldClock.time_advanced.connect(_on_time_advanced)
+	# B3: bridge the local signal to the global bus so the HUD (which listens
+	# to Bus.needs_changed) updates in real time. See BUG-011.
+	changed.connect(func(): Bus.needs_changed.emit())
 
 
 func _process(delta: float) -> void:

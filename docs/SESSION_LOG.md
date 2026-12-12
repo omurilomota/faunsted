@@ -118,3 +118,6 @@ Datas ISO; horário America/Sao_Paulo.
 - Testes: baseline import 3s/smoke 40/40 6s; final import 3s exit 0, smoke 40/40 em 6s (grep error|warning = 3 herdados ERR-007/008), shot 9s exit 0 grep 0 com plaza/house/forest inspecionadas.
 - Limites: tempo humano jogado = 0; sem playtest; travamento nao reproduzido; close do Farfalho em jogo pendente; `--perf` nao rodado.
 - Proxima acao unica: lote B na ordem do prompt (B3 HUD 1 linha ja diagnosticada, depois B1/B2) ou captura do Farfalho em close — decisao do responsavel antes de escalar arte.
+
+## 2026-12-11 — B3: ponte Needs -> HUD
+- Continuacao apos o lote A1-A4 (89fe14e). Correcao de 1 linha em needs.gd ligando Needs.changed a Bus.needs_changed (BUG-011 CORRIGIDO no codigo). Validacao: import 4s, smoke 40/40 6s, shot 9s com plaza inspecionada; grep so herdados ERR-007/008. Sem playtest humano. Proxima acao unica: B2 pulo (pequeno, isolado) ou B1 humanoides com rig — decisao do responsavel.
