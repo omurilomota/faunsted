@@ -83,3 +83,9 @@ Datas ISO; horário America/Sao_Paulo.
 - Feito/verificado: geradores Blender jogador (16s/30 frames) + vegetacao 10 props (11s), composicao PIL com celulas travadas e checagem de alfa/borda, integracao player.gd (SheetBody idle/walk + flip, fallback SVG) e props PNG via GatherData.prop_scale/HarvestNode/world.gd decors com fallback SVG; import exit 0 (5s), smoke 57/57 exit 0 (6s), --shot exit 0 (8s) inspecionado shot_02, --motion exit 0 (14s) frames walk inspecionados; grep error|warning = 0 nas saidas observadas.
 - Limitacoes: sem playtest humano; sem video; tileset/construcoes/NPCs fora do lote; glowshroom emissivo fora da paleta 16; --perf nao rodado.
 - Proxima acao unica: continuar Fase 2 nos lotes seguintes (tileset/construcoes/NPCs) ou validar escala fina de sapling/debris em zoom antes de declarar base de arte completa.
+
+## 2026-12-11 — Fase 2 lote 2 (acampamento + construcoes)
+- Pedido do usuario: "continue com tudo." Autonomia total dentro da direcao travada (2D top-down, Blender e a fonte, fallback SVG sem regressao).
+- Entregue: 6 props do acampamento renderizados no Blender e integrados (tenda, troncos, fogueira, chama, bancada, ninho); validacao import 4s exit 0, smoke 62/62 exit 0 (6s), shot 9s e motion 14s inspecionados, grep error|warning = 0.
+- Erros no caminho registrados em ERRORS_AND_WARNINGS.md (ERR-009): SyntaxError de parenteses na tenda corrigido; laminas de caixa da tenda ilegíveis em 2 rodadas — substituidas por prisma triangular; chama palida nas descricoes automaticas — refeita em gotas saturadas e confirmados pixels laranja por amostragem.
+- Nao feito de proposito: NPCs e tileset/chao (lotes seguintes), playtest humano (tempo jogado 0), video, --perf, tag nova (lote parcial).

@@ -30,7 +30,7 @@ contextual dos NPCs.
 |---|---|---|
 | 0 — Travar a arte | **Feita nesta sessão** | `ART_DIRECTION.md`, `ART_BIBLE.md`, `PIPELINE_2D.md`, DEC-008..010, este arquivo |
 | 1 — Piloto Farfalho | **Feito e verificado (piloto)** | `.blend`+sheets+integração; import exit 0, smoke 50/50, shots inspecionadas; vídeo/playtest humano NÃO feitos |
-| 2 — Base de arte | **Parcial: lote 1 feito e verificado** (jogador + vegetação renderizados; tileset/construções/NPCs pendentes) | jogador sheets idle/walk + 10 props Blender integrados com fallback SVG; import exit 0, smoke 57/57, shot+motion inspecionados; vídeo/playtest humano NÃO feitos |
+| 2 — Base de arte | **Parcial: lotes 1 e 2 feitos e verificados** (jogador + vegetação + acampamento/construções renderizados; tileset/chão/NPCs pendentes) | jogador sheets idle/walk + 10 props vegetação + 6 props acampamento Blender integrados com fallback SVG; import exit 0, smoke 62/62, shot+motion inspecionados; vídeo/playtest humano NÃO feitos |
 | 3 — Animação/feedback | Plano (parcial no piloto: animações do Farfalho) | juice de coleta/construção, `PointLight2D`/`CanvasModulate`, paralaxe |
 | 4 — UI/UX | Plano | tipografia, ícones finais, HUD refeito, acessibilidade |
 | 5 — Áudio | Plano | buses, passos por superfície, ambiente, trilha — `AUDIO_REGISTER.md` |

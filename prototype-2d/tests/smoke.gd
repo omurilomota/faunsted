@@ -119,6 +119,19 @@ func _run_loop() -> void:
 	_check(tree_data != null and tree_data.prop_scale > 0.0 and tree_data.prop_scale < 1.0,
 		"árvore tem prop_scale para caber na tela")
 
+	# --- Fase 2 lote 2: acampamento e construções do Blender ------------------
+	var bench_data = Registry.building("bancada")
+	_check(bench_data != null and bench_data.texture != null and bench_data.texture.resource_path.ends_with("workbench.png"),
+		"bancada usa o PNG renderizado (Fase 2 lote 2)")
+	_check(bench_data != null and bench_data.prop_scale > 0.0 and bench_data.prop_scale < 1.0,
+		"bancada tem prop_scale para caber na tela")
+	var nest_data = Registry.building("ninho")
+	_check(nest_data != null and nest_data.texture != null and nest_data.texture.resource_path.ends_with("nest.png"),
+		"ninho usa o PNG renderizado (Fase 2 lote 2)")
+	_check(nest_data != null and nest_data.prop_scale > 0.0 and nest_data.prop_scale < 1.0,
+		"ninho tem prop_scale para caber na tela")
+	_check(world.campfire_flame != null, "chama da fogueira instanciada no acampamento")
+
 	# --- following ----------------------------------------------------------
 	player.teleport(World.CAMP)
 	creature.global_position = World.CAMP + Vector2(230, 40)

@@ -23,6 +23,14 @@ func configure(building_data: BuildingData) -> void:
 	data = building_data
 
 
+## On-screen height of the sprite (Blender PNGs are 128px canvases scaled
+## back by prop_scale; legacy SVGs keep prop_scale 1.0).
+func _display_height() -> float:
+	if data == null or data.texture == null:
+		return 0.0
+	return data.texture.get_height() * data.prop_scale
+
+
 func _ready() -> void:
 	super._ready()
 	if data == null:
@@ -37,6 +45,7 @@ func _ready() -> void:
 	_sprite = Sprite2D.new()
 	_sprite.centered = false
 	_sprite.texture = data.texture
+	_sprite.scale = Vector2.ONE * data.prop_scale
 	_sprite.offset = Vector2(-data.texture.get_width() / 2.0, -data.texture.get_height())
 	add_child(_sprite)
 
@@ -64,12 +73,12 @@ func _ready() -> void:
 
 		if data.recipe != null:
 			_ring = ProgressRing.new()
-			_ring.position = Vector2(0, -data.texture.get_height() - 18.0)
+			_ring.position = Vector2(0, -_display_height() - 18.0)
 			add_child(_ring)
 			_output_icon = Sprite2D.new()
 			_output_icon.centered = true
 			_output_icon.texture = _output_texture()
-			_output_icon.position = Vector2(0, -data.texture.get_height() - 38.0)
+			_output_icon.position = Vector2(0, -_display_height() - 38.0)
 			_output_icon.scale = Vector2(0.7, 0.7)
 			_output_icon.visible = false
 			add_child(_output_icon)
@@ -240,7 +249,7 @@ func _finish_job() -> void:
 	Inventory.add(recipe.output_item_id, recipe.output_amount)
 	Bus.production_completed.emit(self, recipe.output_item_id, recipe.output_amount)
 	Bus.say("Bancada: +%d %s" % [recipe.output_amount, Registry.item_name(recipe.output_item_id)], "good")
-	Juice.float_text(get_parent(), position + Vector2(0, -data.texture.get_height() - 30.0),
+	Juice.float_text(get_parent(), position + Vector2(0, -_display_height() - 30.0),
 		"+%d %s" % [recipe.output_amount, Registry.item_name(recipe.output_item_id)], UiTheme.ACCENT, 13)
 	Juice.burst(get_parent(), position + Vector2(0, -28), data.accent, 10, 140.0)
 	job_active = false

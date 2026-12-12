@@ -9,6 +9,9 @@ extends Resource
 ## Build cost in item ids, e.g. {"madeira": 5, "pedra": 3}.
 @export var cost: Dictionary = {}
 @export var texture: Texture2D
+## Blender-rendered sprite scale (Fase 2 lote 2). 1.0 = legacy texture size.
+## Building._display_height() multiplies the raw texture height by this.
+@export var prop_scale: float = 1.0
 ## Size used for placement validation (world pixels).
 @export var footprint: Vector2 = Vector2(56, 28)
 @export var collider_size: Vector2 = Vector2(56, 16)

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/building_data.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/workbench.svg" id="2_texture"]
+[ext_resource type="Texture2D" path="res://assets/sprites/workbench.png" id="2_texture"]
 [ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="3_recipe"]
 
 [sub_resource type="Resource" id="Recipe_tabua"]
@@ -26,6 +26,7 @@ cost = {
 "pedra": 3
 }
 texture = ExtResource("2_texture")
+prop_scale = 0.5
 footprint = Vector2(60, 30)
 collider_size = Vector2(54, 16)
 collider_offset = Vector2(0, -6)

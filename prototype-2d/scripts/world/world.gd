@@ -151,12 +151,13 @@ func _build_boundaries() -> void:
 
 
 func _build_camp() -> void:
-	_add_decor(preload("res://assets/sprites/tent.svg"), CAMP + Vector2(-130, -56), 1.0)
-	_add_decor(preload("res://assets/sprites/logs.svg"), CAMP + Vector2(-104, 6), 1.0)
+	_add_decor(_prop_texture("tent"), CAMP + Vector2(-130, -56), _prop_scale("tent"), preload("res://assets/sprites/tent.svg"))
+	_add_decor(_prop_texture("logs"), CAMP + Vector2(-104, 6), _prop_scale("logs"), preload("res://assets/sprites/logs.svg"))
 	_add_decor(_prop_texture("fern"), CAMP + Vector2(-168, 42), 0.9 * _prop_scale("fern"), preload("res://assets/sprites/fern.svg"))
 
-	_add_decor(preload("res://assets/sprites/campfire.svg"), CAMP + Vector2(-6, 10), 1.0)
-	campfire_flame = _add_decor(preload("res://assets/sprites/flame.svg"), CAMP + Vector2(-6, 6), _flame_base)
+	_add_decor(_prop_texture("campfire"), CAMP + Vector2(-6, 10), _prop_scale("campfire"), preload("res://assets/sprites/campfire.svg"))
+	_flame_base = _prop_scale("flame") * 0.8 if _prop_texture("flame") != null else 0.8
+	campfire_flame = _add_decor(_prop_texture("flame"), CAMP + Vector2(-6, 6), _flame_base, preload("res://assets/sprites/flame.svg"))
 
 	fire_light = Juice.make_light(Color(1.0, 0.72, 0.38, 1.0), 0.8, 170.0)
 	fire_light.position = CAMP + Vector2(-6, -6)
@@ -235,6 +236,14 @@ func _prop_scale(prop: String) -> float:
 	match prop:
 		"fern":
 			return 44.0 / 128.0
+		"tent":
+			return 68.0 / 128.0
+		"logs":
+			return 42.0 / 128.0
+		"campfire":
+			return 34.0 / 128.0
+		"flame":
+			return 20.0 / 64.0
 		"moss_stone":
 			return 34.0 / 128.0
 		"glowshroom":

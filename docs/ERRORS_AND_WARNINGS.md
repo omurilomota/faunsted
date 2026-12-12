@@ -72,3 +72,8 @@ Nunca apagar entradas após corrigir; atualizar o status.
   outro projeto dentro da raiz.
 - Avaliação: esperado e inofensivo; o protótipo 2D é preservado isolado.
   Status: ACEITO.
+
+## ERR-009 — SyntaxError na tenda e arte fraca em 2 rodadas do lote 2 (corrigidos)
+- Data: 2026-12-11 · Onde: `source_assets/blender/build_camp_2d.py` (lote 2).
+- Erro 1: `SyntaxError: '(' was never closed` (Blender exit 1 em 1s, 0 renders) apos edicao das laminas da tenda remover um `)`; corrigido adicionando o parenteses faltante e reexecutado com exit 0 (6 renders em 7s).
+- Erro 2 (qualidade): laminas de caixa inclinadas da tenda nao liam como tenda em 2 rodadas inspecionadas; substituidas por prisma triangular proprio (+frente escura e porta), leituravel no frame e no shot. Chama palida nas descricoes automaticas das rodadas 1-2: refeita como gotas empilhadas saturadas (#D95F26/#F2B761/#FFD98A) e confirmada por amostragem de pixels (laranja 184,88,32 presente). Status: CORRIGIDO, com ressalva menor (patch claro no flanco da tenda).

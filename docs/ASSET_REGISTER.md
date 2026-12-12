@@ -52,3 +52,10 @@ Tempos crus medidos: modelagem+animação+render 28s (T0=1797006853→1797006881
 | Vegetacao 2D (10 props) | props estaticos | Blender 5.0.1 Cycles ortografico transparente | `vegetation_2d.blend`, `build_vegetation_2d.py` (11s, T0=1797032790, 10 frames 480px) + `compose_vegetation_props.py` (margem 16px apos touches_edge na 1a execucao) | `prototype-2d/assets/sprites/{tree,tree_stump,rock,rock_depleted,bush,bush_depleted,fern,moss_stone,sapling,glowshroom}.png` (tree 192x256, sapling 128x160, demais 128x128; alfa 0-255) | Integrado (gather via GatherData.prop_scale; decors world.gd com fallback SVG). Tileset/construcoes/NPCs pendentes |
 
 Licenca: producao propria. Frames brutos (player2d_frames/, vegetation2d_frames/) NAO versionados.
+
+## Fase 2 lote 2 — acampamento e construcoes 2D (parcial, 2026-12-11)
+
+| Nome | Tipo | Origem | Fonte (.blend + script) | Exportado | Estado |
+|---|---|---|---|---|---|
+| Acampamento 2D (6 props) | props estaticos | Blender 5.0.1 Cycles ortografico transparente | `camp_2d.blend`, `build_camp_2d.py` (rodada final 7s T0=1797034148, 6 frames 480px; composicao 0s T0=1797034159) + `compose_camp_props.py` | `prototype-2d/assets/sprites/{tent,logs,campfire,workbench,nest}.png` 128x128 + `flame.png` 64x128; alfa 0-255, sem tocar borda, pes ancorados (base em y=124) | Integrado (camp world.gd com fallback SVG e escalas tent 68/128, logs 42/128, campfire 34/128, flame 20/64 com _flame_base corrigido; bancada/ninho via BuildingData.prop_scale 0.5/0.375 em building.gd). Smoke 62/62, shot+motion inspecionados. Tileset/chao e NPCs pendentes |
+Licenca: producao propria. Frames brutos camp2d_frames/ NAO versionados (apagados apos inspecao). Desvio de paleta registrado: flame_orange #D95F26 (emissao 0.8) fora da paleta fechada de 16, usado por legibilidade da chama; nao e paleta nova aprovada. Amostragem de pixels da flame.png final: laranja saturado presente (ex. 184,88,32).

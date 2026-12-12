@@ -46,3 +46,7 @@
 - Metodo: smoke 2D 57/57 + inspecao de shot_02_bosque e frames --motion walk_down/walk_right em tamanho real.
 - Observado: jogador renderizado andando (SheetBody walk_side/walk_down) junto ao Farfalho; arvores, rochas, arbusto, samambaias e cogumelos renderizados legiveis no Bosque; prompts de coleta seguem funcionando (smoke).
 - Limitacoes: tempo humano jogado = 0; frames inspecionados, nao video assistido; sem zoom fino de pose; ritmo/sensacao nao validados.
+
+## 2026-12-11 — Fase 2 lote 2 (revisao por frames, nao playtest humano)
+- Tempo humano jogado: 0. Nenhuma sessao humana de jogo; evidencia visual apenas do harness (--shot/--motion com frames sequenciais inspecionados; nao e video/playback validado).
+- Frames inspecionados no lote 2: shot_01_acampamento.png, shot_04_construir.png, crop ampliado temporario do acampamento (apagado apos inspecao), motion walk_down/f05.png. Leitura: tenda triangular legivel, chama laranja em escala correta sobre a fogueira, bancada/ninho legiveis; patch claro no flanco da tenda e ponto de refinamento futuro.
