@@ -50,6 +50,25 @@ func _ready() -> void:
 
 
 func _take_shots() -> void:
+	# Review shots for the correction batch (DEC-014): workshop sign + forge,
+	# tutorial panel, and a side view of the held axe. Harmless in normal play.
+	WorldClock.set_hour(10.0)
+	player.teleport(Vector3(-4.5, 0, -2.0))
+	camera_rig.snap_behind(Vector3(-1, 0, 0))
+	await get_tree().create_timer(1.0).timeout
+	await _capture("shot_workshop")
+	player.teleport(Vector3(0, 0, 3.2))
+	player.rig.rotation_degrees = Vector3(0, 90, 0)
+	camera_rig.snap_behind(Vector3(1, 0, 0))
+	hud.show_help_panel()
+	await get_tree().create_timer(0.6).timeout
+	await _capture("shot_help")
+	hud.hide_help_panel()
+	player.rig.rotation_degrees = Vector3.ZERO
+	player.teleport(Vector3(0, 0, 3.2))
+	camera_rig.snap_behind(Vector3(-1, 0, 0))
+	await get_tree().create_timer(0.8).timeout
+	await _capture("shot_axe_side")
 	await get_tree().create_timer(1.4).timeout
 	await _capture("shot_house")
 	player.teleport(Vector3(0, 0, 7.5))

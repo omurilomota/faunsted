@@ -287,3 +287,21 @@ Ver VERSIONS.md (tag v0.5.0 no commit que encerra esta entrega).
 - Limitacao conhecida: se o inventario estiver cheio no momento da recompensa, `Inventory.add` retorna leftover ignorado e as 5 moedas podem nao ser entregues (registrado, sem correcao neste lote).
 - BUG-012 segue INVESTIGANDO: FPS alto nao reproduz nem prova ausencia do travamento relatado.
 - Sem tag nova (lote parcial, DEC-013).
+
+## 2026-12-11 — Correções pós-feedback: tutorial, HUD clara, placas/forja e machado (DEC-014)
+### Pedido
+- Responsável: "O jogo está péssimo ainda, não tem um tutorial, a HUD com fundo preto que não combina com o jogo, as placas entram dentro das casas tipo oficina, mercearia. Tem uma forja que nunca achei, o machado está equipado de lado no personagem."
+### Implementado
+- `scripts/ui/hud.gd`: painéis creme/pergaminho na paleta da vila (`PANEL_BG` creme, texto `3b2d1e`, `MUTED` `7a6748`, `AMBER` `96600e`, borda de madeira em `_panel_style`, botões pergaminho em `_make_button`); toasts/banner/diálogo/inventário/pausa claros.
+- Tutorial: painel `_help` "COMO JOGAR" visível na abertura do jogo normal (não em `--smoke/--shot/--perf`), ação `help` (H, physical 72) em `project.godot`, `_toggle_panel("help")`/`show_help_panel()`/`hide_help_panel()`, botão "Como jogar (H)" + linha de controles na pausa. Inclui onde fica cada coisa (praça, mercearia, oficina/forja externa, horta, floresta/Farfalho).
+- `scripts/world/village.gd`: placas MERCEARIA/OFICINA no jardim da frente olhando para a praça; nova `_make_outdoor_forge(workshop)` externa (pedra, coifa, chaminé, brasa emissiva, `ForgeLight`, bigorna, troncos, colisor).
+- Machado: `character_rig.gd` aplica `holder.rotation_degrees = Vector3(90, 0, 0)` em todo `set_tool`; `model_kit.gd axe_tool()` com perfil da cabeça revisto (BUG-013).
+- `scripts/main.gd`: shots de revisão `shot_workshop`/`shot_help`/`shot_axe_side` em `_take_shots` (só `--shot`).
+- `tests3d/smoke.gd`: checks novos (holder 90°, ação `help`, tutorial abre/fecha, forja externa fora da parede, placa da mercearia fora da parede) + espera robusta até o chão antes do `try_jump`.
+### Testes
+- Import headless exit 0; smoke **62/62** exit 0, 2048 nós, 0 falhas (após corrigir a espera do teste de pulo; ver abaixo).
+- `--shot` exit 0 sem SCRIPT ERROR: `shot_workshop.png` (placa OFICINA + forja externa ao lado da oficina), `shot_help.png` (painel COMO JOGAR legível), `shot_plaza.png`/`shot_forest.png` (HUD creme) e `shot_axe_side.png` inspecionadas. Limite honesto: `shot_axe_side` mostra o jogador de costas, não um close do machado — a orientação vale pelo check numérico do holder no smoke.
+### Limites
+- Tempo humano jogado = 0: sem playtest humano; tutorial/HUD/placas/forja validados por smoke+shots, não por jogo manual. BUG-012 segue INVESTIGANDO; sem tag nova (DEC-014, lote pontual parcial).
+### Erro de teste corrigido
+- O check do pulo falhou em corridas intermitentes (`try_jump sobe quando no chão`, `jogador aterrissa após o pulo`) porque `is_on_floor()` podia estar desatualizado após teletransportes dos passos anteriores. Correção só no teste: esperar até grounded (máx. 30 frames de física) antes de pular e até aterrissar (máx. 120). Nenhum SCRIPT ERROR novo; nenhuma mudança no `player_3d.gd` por isso.

@@ -815,14 +815,15 @@ static func character(opts: Dictionary) -> Dictionary:
 	}
 
 
-## Procedural axe held in the hand (Blender GLB is used for the porch prop;
-## the held tool uses the kit so it can swap with the pickaxe cheaply).
+## A stylized axe: haft along +Y with the blade forward at the top.
+## The head box is offset toward the blade side so the profile reads as
+## an axe instead of a plain square block (BUG-013).
 static func axe_tool() -> Node3D:
 	var root := Node3D.new()
 	root.name = "AxeTool"
 	cyl(root, 0.022, 0.55, Vector3(0, 0.1, 0), Palette.WOOD_DARK, Vector3.ZERO, 8)
-	box(root, Vector3(0.2, 0.16, 0.035), Vector3(0.1, 0.34, 0), Palette.METAL)
-	box(root, Vector3(0.05, 0.2, 0.05), Vector3(0, 0.34, 0), Palette.METAL_DARK)
+	box(root, Vector3(0.16, 0.18, 0.04), Vector3(0.07, 0.35, 0), Palette.METAL)
+	box(root, Vector3(0.05, 0.2, 0.05), Vector3(0, 0.35, 0), Palette.METAL_DARK)
 	return root
 
 

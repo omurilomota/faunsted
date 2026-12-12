@@ -52,6 +52,11 @@ func set_tool(tool_id: String) -> void:
 		holder.name = "ToolHolder"
 		holder.position = Vector3(0, -0.62, 0.05)
 		arm_r.add_child(holder)
+	# The holder is created once, so every reused holder must get the same
+	# grip rotation. The arm hangs along -Y; rotating the holder 90 degrees
+	# around X makes the tool's +Y (haft) point forward (+Z) instead of
+	# toward the elbow. Fixes the axe held sideways (BUG-013 follow-up).
+	holder.rotation_degrees = Vector3(90, 0, 0)
 	for child in holder.get_children():
 		child.queue_free()
 	var tool: Node3D

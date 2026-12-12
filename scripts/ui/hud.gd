@@ -1,13 +1,15 @@
 class_name GameHUD
 extends CanvasLayer
 ## The interface: a quiet clock, four needs bars, contextual prompts, dialogue,
-## inventory, toasts and the event banner. Dark panels with amber accents, no
-## emoji, no clutter.
+## inventory, toasts and the event banner. Warm parchment panels with dark
+## ink text, matching the village palette, no emoji, no clutter.
 
-const AMBER := Color("e8b06a")
-const CREAM := Color("f4ead6")
-const MUTED := Color("9aa89e")
-const PANEL_BG := Color(0.055, 0.075, 0.08, 0.9)
+# Text and panel colors follow the village palette (DEC-014): cream panels
+# like the plaster walls, dark brown ink, warm wood borders.
+const AMBER := Color("96600e")
+const CREAM := Color("3b2d1e")
+const MUTED := Color("7a6748")
+const PANEL_BG := Color(0.955, 0.91, 0.82, 0.92)
 
 var _root: Control
 var _clock_label: Label
@@ -29,6 +31,7 @@ var _inventory: PanelContainer
 var _inv_grid: GridContainer
 var _inv_info: Label
 var _pause: PanelContainer
+var _help: PanelContainer
 var _fade: ColorRect
 var _banner: PanelContainer
 var _banner_title: Label
@@ -48,6 +51,12 @@ func _ready() -> void:
 	_connect_signals()
 	_update_clock()
 	_update_needs()
+	# First run: show the tutorial panel (H reopens it). Skipped under the
+	# headless test modes so screenshots and smoke stay clean.
+	var args := OS.get_cmdline_user_args()
+	if not args.has("--smoke") and not args.has("--shot") and not args.has("--perf"):
+		_help.visible = true
+		_open_panel = "help"
 
 
 func _build() -> void:
@@ -78,9 +87,9 @@ func _build() -> void:
 	left_box.add_child(_clock_label)
 	_phase_label = _label("manhã", 13, AMBER)
 	left_box.add_child(_phase_label)
-	_event_chip = _label("Calmaria", 13, Color("8fbf9f"))
+	_event_chip = _label("Calmaria", 13, Color("4a7a52"))
 	left_box.add_child(_event_chip)
-	_creature_label = _label("", 12, Color("9fb4a0"))
+	_creature_label = _label("", 12, Color("5a6e5a"))
 	left_box.add_child(_creature_label)
 	_objective_label = _label("", 12, AMBER)
 	_objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -122,7 +131,7 @@ func _build() -> void:
 		bar.value = 70.0
 		bar.show_percentage = false
 		bar.custom_minimum_size = Vector2(158, 7)
-		bar.add_theme_stylebox_override("background", _bar_style(Color(0.12, 0.15, 0.15, 0.9)))
+		bar.add_theme_stylebox_override("background", _bar_style(Color(0.86, 0.79, 0.66, 0.95)))
 		bar.add_theme_stylebox_override("fill", _bar_style(entry["color"]))
 		row.add_child(bar)
 		needs_box.add_child(row)
@@ -130,7 +139,7 @@ func _build() -> void:
 
 	# Interaction prompt, bottom center.
 	_prompt = PanelContainer.new()
-	_prompt.add_theme_stylebox_override("panel", _panel_style(Color(0.05, 0.07, 0.07, 0.92), AMBER))
+	_prompt.add_theme_stylebox_override("panel", _panel_style(PANEL_BG, AMBER))
 	_prompt.anchor_left = 0.5
 	_prompt.anchor_right = 0.5
 	_prompt.anchor_top = 1.0
@@ -162,7 +171,7 @@ func _build() -> void:
 
 	# Dialogue, bottom center.
 	_dialogue = PanelContainer.new()
-	_dialogue.add_theme_stylebox_override("panel", _panel_style(Color(0.05, 0.07, 0.075, 0.96), AMBER))
+	_dialogue.add_theme_stylebox_override("panel", _panel_style(PANEL_BG, AMBER))
 	_dialogue.anchor_left = 0.5
 	_dialogue.anchor_right = 0.5
 	_dialogue.anchor_top = 1.0
@@ -193,7 +202,7 @@ func _build() -> void:
 
 	# Inventory.
 	_inventory = PanelContainer.new()
-	_inventory.add_theme_stylebox_override("panel", _panel_style(Color(0.05, 0.07, 0.075, 0.97), AMBER))
+	_inventory.add_theme_stylebox_override("panel", _panel_style(PANEL_BG, AMBER))
 	_inventory.anchor_left = 0.5
 	_inventory.anchor_right = 0.5
 	_inventory.anchor_top = 0.5
@@ -225,7 +234,7 @@ func _build() -> void:
 
 	# Pause.
 	_pause = PanelContainer.new()
-	_pause.add_theme_stylebox_override("panel", _panel_style(Color(0.05, 0.07, 0.075, 0.98), AMBER))
+	_pause.add_theme_stylebox_override("panel", _panel_style(PANEL_BG, AMBER))
 	_pause.anchor_left = 0.5
 	_pause.anchor_right = 0.5
 	_pause.anchor_top = 0.5
@@ -245,20 +254,49 @@ func _build() -> void:
 	var pause_sub := _label("Um lar em um mundo que ainda se recupera.", 13, MUTED)
 	pause_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pause_box.add_child(pause_sub)
-	var resume := Button.new()
-	resume.text = "Continuar"
+	var controls := _label("W A S D mover · Mouse olhar · E interagir · Espaço pular\nShift correr · R trocar ferramenta · V câmera · Tab mochila · H ajuda", 13, MUTED)
+	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pause_box.add_child(controls)
+	var help_btn := _make_button("Como jogar (H)")
+	help_btn.custom_minimum_size = Vector2(0, 40)
+	help_btn.pressed.connect(func(): _close_panels(); _toggle_panel("help"))
+	pause_box.add_child(help_btn)
+	var resume := _make_button("Continuar")
 	resume.custom_minimum_size = Vector2(0, 40)
 	resume.pressed.connect(func(): _close_panels())
 	pause_box.add_child(resume)
-	var quit := Button.new()
-	quit.text = "Sair do jogo"
+	var quit := _make_button("Sair do jogo")
 	quit.custom_minimum_size = Vector2(0, 40)
 	quit.pressed.connect(func(): get_tree().quit())
 	pause_box.add_child(quit)
 
+	# Help / tutorial panel. Shown on first run and reopened with H; it does
+	# not pause the world, so closing it with H returns straight to play.
+	_help = PanelContainer.new()
+	_help.add_theme_stylebox_override("panel", _panel_style(PANEL_BG, AMBER))
+	_help.anchor_left = 0.5
+	_help.anchor_right = 0.5
+	_help.anchor_top = 0.5
+	_help.anchor_bottom = 0.5
+	_help.offset_left = -360
+	_help.offset_right = 360
+	_help.offset_top = -300
+	_help.offset_bottom = 300
+	_help.visible = false
+	_root.add_child(_help)
+	var help_box := VBoxContainer.new()
+	help_box.add_theme_constant_override("separation", 10)
+	_help.add_child(help_box)
+	var help_title := _label("COMO JOGAR", 24, AMBER)
+	help_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	help_box.add_child(help_title)
+	var help_text := _label("Mover: W A S D\nOlhar: Mouse\nInteragir: E\nPular: Espaço\nCorrer: Shift\nTrocar de ferramenta: R (machado rende mais em madeira, picareta em pedra)\nCâmera em 1ª pessoa: V\nMochila: Tab ou I — clique em comida ou bebida para usar\nPausar: Esc\n\nObjetivo do dia: fica no canto superior esquerdo. Colete o que ele pede e ganhe moedas.\n\nOnde fica cada coisa:\nPraça: poço e quadro de avisos (água e notícias).\nMERCEARIA: leste da praça, placa na frente.\nOFICINA: oeste da praça — a FORJA fica do lado de fora, com chaminé e brasa acesa.\nHorta: ao sul. Floresta: ao norte (o Farfalho está lá; ofereça frutas com E).\n\nCuide da fome, da sede e da energia (canto superior direito). À noite, durma na cama da sua casa.\n\nPressione H para fechar.", 14, CREAM)
+	help_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help_box.add_child(help_text)
+
 	# Event banner, top center.
 	_banner = PanelContainer.new()
-	_banner.add_theme_stylebox_override("panel", _panel_style(Color(0.08, 0.06, 0.05, 0.95), Color("c96a4a")))
+	_banner.add_theme_stylebox_override("panel", _panel_style(Color(0.97, 0.89, 0.76, 0.95), Color("a85a3a")))
 	_banner.anchor_left = 0.5
 	_banner.anchor_right = 0.5
 	_banner.offset_left = -260
@@ -270,7 +308,7 @@ func _build() -> void:
 	_root.add_child(_banner)
 	var banner_box := VBoxContainer.new()
 	_banner.add_child(banner_box)
-	_banner_title = _label("", 20, Color("f0b48a"))
+	_banner_title = _label("", 20, Color("8a3b26"))
 	_banner_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner_box.add_child(_banner_title)
 	_banner_sub = _label("", 13, CREAM)
@@ -376,7 +414,7 @@ func _on_toast(text: String, kind: String) -> void:
 			border = Color("7a9ab5")
 		"debug":
 			border = Color("8fd9a0")
-	panel.add_theme_stylebox_override("panel", _panel_style(Color(0.05, 0.07, 0.07, 0.9), border))
+	panel.add_theme_stylebox_override("panel", _panel_style(PANEL_BG, border))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var label := _label(text, 13, CREAM)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -411,11 +449,9 @@ func _rebuild_options() -> void:
 		child.queue_free()
 	for i in range(_options.size()):
 		var option: Dictionary = _options[i]
-		var button := Button.new()
-		button.text = "%d  ·  %s" % [i + 1, option.get("label", "")]
+		var button := _make_button("%d  ·  %s" % [i + 1, option.get("label", "")])
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.custom_minimum_size = Vector2(0, 32)
-		button.add_theme_font_size_override("font_size", 14)
 		var option_id := str(option.get("id", ""))
 		button.pressed.connect(func(): Bus.dialogue_choice.emit(_current_npc, option_id))
 		_dlg_options.add_child(button)
@@ -434,17 +470,17 @@ func _on_dialogue_ended(_npc_id: String) -> void:
 
 
 func _on_event_state(state: int, label: String) -> void:
-	var color := Color("8fbf9f")
+	var color := Color("4a7a52")
 	var subtitle := "A vila segue sua rotina."
 	match state:
 		Village.State.TENSION:
-			color = Color("d9b06a")
+			color = Color("96600e")
 			subtitle = "Rumores de escassez. Os moradores falam mais baixo."
 		Village.State.CRISIS:
-			color = Color("d96a4a")
+			color = Color("a83a26")
 			subtitle = "A mercearia fechou. A vila precisa de ajuda."
 		Village.State.RECOVERY:
-			color = Color("8fbf9f")
+			color = Color("4a7a52")
 			subtitle = "Aos poucos, a rotina volta."
 	_event_chip.text = label
 	_event_chip.add_theme_color_override("font_color", color)
@@ -485,10 +521,8 @@ func _refresh_inventory() -> void:
 		child.queue_free()
 	for entry in Inventory.summary():
 		var data: Dictionary = entry["data"]
-		var button := Button.new()
-		button.text = "%s\nx%d" % [data.get("name", ""), int(entry["amount"])]
+		var button := _make_button("%s\nx%d" % [data.get("name", ""), int(entry["amount"])])
 		button.custom_minimum_size = Vector2(172, 68)
-		button.add_theme_font_size_override("font_size", 14)
 		button.tooltip_text = str(data.get("desc", ""))
 		var id := str(entry["id"])
 		button.pressed.connect(func(): _use_item(id))
@@ -517,12 +551,15 @@ func _toggle_panel(panel_name: String) -> void:
 	elif panel_name == "pause":
 		_pause.visible = true
 		get_tree().paused = true
+	elif panel_name == "help":
+		_help.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _close_panels() -> void:
 	_inventory.visible = false
 	_pause.visible = false
+	_help.visible = false
 	_open_panel = ""
 	get_tree().paused = false
 	if _current_npc == "":
@@ -530,6 +567,11 @@ func _close_panels() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("help"):
+		if _current_npc == "":
+			_toggle_panel("help")
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("inventory"):
 		if _current_npc == "":
 			_toggle_panel("inventory")
@@ -574,7 +616,29 @@ func _label(text: String, size: int, color: Color) -> Label:
 	return label
 
 
-func _panel_style(bg := PANEL_BG, border := Color(0.85, 0.65, 0.35, 0.45)) -> StyleBoxFlat:
+func show_help_panel() -> void:
+	_help.visible = true
+
+
+func hide_help_panel() -> void:
+	_help.visible = false
+
+
+## Parchment button that matches the light panels (DEC-014).
+func _make_button(text: String) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_color_override("font_color", Color("3b2d1e"))
+	button.add_theme_color_override("font_hover_color", Color("3b2d1e"))
+	button.add_theme_color_override("font_pressed_color", Color("3b2d1e"))
+	button.add_theme_stylebox_override("normal", _panel_style(Color(0.93, 0.86, 0.72, 1.0), Color(0.45, 0.33, 0.2, 0.9)))
+	button.add_theme_stylebox_override("hover", _panel_style(Color(0.98, 0.9, 0.7, 1.0), AMBER))
+	button.add_theme_stylebox_override("pressed", _panel_style(Color(0.89, 0.8, 0.64, 1.0), AMBER))
+	return button
+
+
+func _panel_style(bg := PANEL_BG, border := Color(0.45, 0.33, 0.2, 0.85)) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = bg
 	style.border_color = border

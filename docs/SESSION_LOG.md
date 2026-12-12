@@ -128,3 +128,10 @@ Datas ISO; horário America/Sao_Paulo.
 - Testes: import exit 0 apos ERR-012 (tholder) corrigido; smoke 52/52 exit 0, 0 SCRIPT ERROR; shot exit 0 com plaza/forest inspecionadas (HUD objetivo/ferramenta visivel); perf: 644,4 FPS, 1995 nos, 816 draw calls. Sem playtest humano (tempo jogado = 0).
 - Limites: BUG-012 segue INVESTIGANDO; objetivo pode nao pagar se inventario cheio no momento (registrado); sem tag nova (lote parcial).
 - Proxima acao unica: playtest humano curto no jogo real (ou B1 humanoides Blender) — decisao do responsavel.
+
+## 2026-12-11 — Correções pós-feedback: tutorial/HUD/placas/forja/machado (DEC-014)
+- Pedido do responsável: sem tutorial, HUD preta fora da paleta, placas dentro das casas (oficina/mercearia), forja nunca achada e machado equipado de lado.
+- Feito: HUD creme/pergaminho; painel "COMO JOGAR" na abertura + H + pausa; placas no jardim da frente olhando para a praça; forja externa ao lado da oficina (chaminé, brasa, luz); `ToolHolder` a 90° em todo `set_tool` + perfil do machado revisto (BUG-013..016).
+- Testes: import exit 0; smoke **62/62** exit 0 (2048 nós) após tornar a espera do pulo robusta no teste; `--shot` exit 0 com `shot_workshop`/`shot_help`/`shot_plaza`/`shot_forest`/`shot_axe_side` inspecionadas (limite: machado visto de costas, orientação provada pelo check numérico). Shots não inspecionadas revertidas via `git checkout`.
+- Limites: tempo humano jogado = 0; sem playtest humano; BUG-012 segue INVESTIGANDO; sem tag nova (lote pontual parcial). Lixo local fora do commit: `source_assets/blender/*.import` untracked pré-existentes.
+- Próxima ação única: playtest humano curto no jogo real (tutorial H, HUD clara, placas/forja, machado na mão e travamento BUG-012) — decisão do responsável.

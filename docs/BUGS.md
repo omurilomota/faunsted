@@ -111,3 +111,27 @@ REABERTO · NÃO REPRODUZIDO · ADIADO.
 - Acao: safe_margin do jogador e moradores de 0.04 (padrao 0.08). Sem playtest humano nesta sessao, a causa NAO foi reproduzida nem confirmada.
 - Atualizacao 2026-12-11 (DEC-013): `--perf` medido: 644,4 FPS medio, 1995 nos, 816 draw calls, 907 objetos (RTX 4060, maquina do responsavel). FPS alto sem causa reproduzida nao prova ausencia de travamento em jogo (pode ser hitch de frame, questao de percecao ou hardware diferente).
 - Status: **INVESTIGANDO** (nao declarar corrigido sem reproducao em jogo).
+
+## BUG-013 — Machado equipado de lado no personagem
+- Data: 2026-12-11 · Categoria: arte/modelagem · Gravidade: média
+- Observado (feedback do responsável): machado equipado de lado; o cabo +Y do modelo apontava para o cotovelo e a cabeça lia como bloco.
+- Correção: `holder.rotation_degrees = Vector3(90, 0, 0)` aplicado em todo `set_tool` em `character_rig.gd` (antes só na criação do holder); perfil da cabeça revisto em `ModelKit.axe_tool()` (`model_kit.gd`), com a cabeça deslocada para o lado da lâmina.
+- Regressão: smoke 62/62 com check numérico do holder a 90° em X; `shot_axe_side.png` inspecionada mostra a ferramenta na mão, mas de costas — a prova da orientação é o check numérico, não o close. Status: **CORRIGIDO no código** (sem playtest humano).
+
+## BUG-014 — HUD com fundo preto que não combinava com o jogo
+- Data: 2026-12-11 · Categoria: UI/identidade visual · Gravidade: média
+- Observado (feedback do responsável): painéis escuros/preto sobre a vila clara.
+- Correção: painéis creme (`Color(0.955,0.91,0.82,0.92)`), texto marrom escuro, botões pergaminho e fundos de barra claros em `hud.gd`.
+- Regressão: `shot_plaza`/`shot_forest`/`shot_workshop`/`shot_help` inspecionadas com HUD creme legível (relógio, objetivo, ferramenta, CONDIÇÃO). Status: **CORRIGIDO** (validado por shot; sem playtest humano).
+
+## BUG-015 — Sem tutorial
+- Data: 2026-12-11 · Categoria: onboarding/UI · Gravidade: alta
+- Observado (feedback do responsável): nenhum tutorial/controles na abertura.
+- Correção: painel "COMO JOGAR" visível na abertura do jogo normal (não em `--smoke/--shot/--perf`), tecla H (`help` em `project.godot`) para abrir/fechar, botão "Como jogar (H)" e linha de controles na pausa; inclui onde fica cada coisa, com a forja externa.
+- Regressão: smoke com checks de ação `help` e abre/fecha do painel; `shot_help.png` inspecionada com o painel legível. Status: **CORRIGIDO no código** (sem playtest humano).
+
+## BUG-016 — Placas dentro das casas e forja nunca encontrada
+- Data: 2026-12-11 · Categoria: mundo/wayfinding · Gravidade: alta
+- Observado (feedback do responsável): placas MERCEARIA/OFICINA entravam dentro das casas; a forja não era achável.
+- Correção: placas reposicionadas no jardim da frente (`shop.to_global(Vector3(2.2,0,5.6))`, `workshop.to_global(Vector3(-2.2,0,6.3))`), olhando para a praça; nova forja externa `_make_outdoor_forge(workshop)` do lado de fora da oficina (pedra, coifa, chaminé, brasa emissiva, `OmniLight3D`, bigorna, troncos, colisor).
+- Regressão: smoke com checks de forja/placa fora da parede frontal; `shot_workshop.png` inspecionada mostrando a placa OFICINA e a estrutura de pedra com chaminé e brasa ao lado da oficina. Status: **CORRIGIDO no código** (sem playtest humano).

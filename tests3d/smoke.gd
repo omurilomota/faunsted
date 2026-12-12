@@ -167,11 +167,40 @@ func _run() -> void:
 	check("objetivo completa com coleta", Objectives.done)
 	check("objetivo paga 5 moedas uma vez", Inventory.count("coin") >= coin_before + 5)
 	check("holder da ferramenta existe no braço", player.rig.refs["arm_r"].get_node_or_null("ToolHolder") != null)
-	await get_tree().physics_frame
-	await get_tree().physics_frame
+	var holder := player.rig.refs["arm_r"].get_node_or_null("ToolHolder") as Node3D
+	check("holder girado 90° (machado para frente)", holder != null and absf(holder.rotation_degrees.x - 90.0) < 1.0)
+	check("ação help existe", InputMap.has_action("help"))
+	check("painel de tutorial existe na HUD", main.hud._help != null)
+	main.hud.show_help_panel()
+	check("tutorial abre com show_help_panel", main.hud._help.visible)
+	main.hud.hide_help_panel()
+	check("tutorial fecha com hide_help_panel", not main.hud._help.visible)
+	var workshop_house := village._house("workshop")
+	var shop_house := village._house("shop")
+	check("oficina e mercearia existem", workshop_house != null and shop_house != null)
+	var forge := village.find_child("OutdoorForge", true, false) as Node3D
+	check("forja externa existe", forge != null)
+	if forge != null and workshop_house != null:
+		var forge_local: Vector3 = workshop_house.to_local(forge.global_position)
+		check("forja fora da parede frontal", forge_local.z > 3.5)
+	var sign_node := village.find_child("Sign", true, false) as Node3D
+	check("placa de loja na cena", sign_node != null)
+	if sign_node != null and shop_house != null:
+		var sign_local: Vector3 = shop_house.to_local(sign_node.global_position)
+		check("placa da mercearia fora da parede", sign_local.z > 3.0)
+	# The jump check must run on the floor. Earlier steps teleport the player
+	# (bed, creature) and is_on_floor can be stale at the await boundary.
+	# Wait a bounded number of physics frames until grounded, then jump.
+	var ground_frames := 0
+	while not player.is_on_floor() and ground_frames < 30:
+		await get_tree().physics_frame
+		ground_frames += 1
 	var jumped := player.try_jump()
 	check("try_jump sobe quando no chão", jumped and player.velocity.y > 0.0)
-	await get_tree().create_timer(1.2).timeout
+	var land_frames := 0
+	while not player.is_on_floor() and land_frames < 120:
+		await get_tree().physics_frame
+		land_frames += 1
 	check("jogador aterrissa após o pulo", player.is_on_floor())
 	var res := ResourceNode.new()
 	res.resource_id = "wood"

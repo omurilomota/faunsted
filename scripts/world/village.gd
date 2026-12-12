@@ -200,12 +200,13 @@ func _build_props() -> void:
 			planter.position = house.to_global(offset)
 			_add_generated(planter)
 
-	# Shop: crates, barrels, a sign.
+	# Shop: crates, barrels, a sign. The sign stands in the front yard, 2.0 m
+	# clear of the front wall (porch edge is at depth/2 + 1.7), facing the plaza.
 	var shop := _house("shop")
 	if shop != null:
 		var sign := ModelKit.sign("MERCEARIA")
-		sign.position = shop.to_global(Vector3(-4.6, 0, 2.2))
-		sign.rotation_degrees.y = -90.0
+		sign.position = shop.to_global(Vector3(2.2, 0, 5.6))
+		sign.rotation_degrees.y = shop.rotation_degrees.y
 		_add_generated(sign)
 		for offset in [Vector3(-4.2, 0, -1.4), Vector3(-4.4, 0, -2.0)]:
 			var crate := ModelKit.crate(0.8)
@@ -217,13 +218,16 @@ func _build_props() -> void:
 		closed_sign = _make_closed_sign(shop)
 		_add_generated(closed_sign)
 
-	# Workshop: sign, log pile, scrap.
+	# Workshop: sign in the front yard, log pile, scrap, and an outdoor forge
+	# (stone hood, chimney and glowing coals) so it is easy to find.
 	var workshop := _house("workshop")
 	if workshop != null:
-		var sign := ModelKit.sign("OFICINA")
-		sign.position = workshop.to_global(Vector3(4.6, 0, 2.2))
-		sign.rotation_degrees.y = 90.0
-		_add_generated(sign)
+		var sign2 := ModelKit.sign("OFICINA")
+		sign2.position = workshop.to_global(Vector3(-2.2, 0, 6.3))
+		sign2.rotation_degrees.y = workshop.rotation_degrees.y
+		_add_generated(sign2)
+		var forge := _make_outdoor_forge(workshop)
+		_add_generated(forge)
 		var logs := ModelKit.log_pile()
 		logs.position = workshop.to_global(Vector3(4.4, 0, -1.6))
 		_add_generated(logs)
@@ -246,6 +250,54 @@ func _build_props() -> void:
 		debris.position = VillageLayout.CAR_WRECK + Vector3(_rng.randf_range(-4, 4), 0.05, _rng.randf_range(-3, 3))
 		debris.rotation_degrees.y = _rng.randf_range(0, 180)
 		_add_generated(debris)
+
+
+func _make_outdoor_forge(house: Node3D) -> Node3D:
+	var root := Node3D.new()
+	root.name = "OutdoorForge"
+	var pos := house.to_global(Vector3(2.6, 0, 6.4))
+	root.position = Vector3(pos.x, terrain.height_at(pos.x, pos.z), pos.z)
+	root.rotation_degrees.y = house.rotation_degrees.y
+	# Stone base and side walls.
+	ModelKit.box(root, Vector3(1.7, 0.82, 1.1), Vector3(0, 0.41, 0), Palette.STONE_DARK)
+	ModelKit.box(root, Vector3(0.28, 1.25, 1.1), Vector3(-0.71, 0.62, 0), Palette.STONE)
+	ModelKit.box(root, Vector3(0.28, 1.25, 1.1), Vector3(0.71, 0.62, 0), Palette.STONE)
+	# Hood, chimney and a small tree cover.
+	ModelKit.cyl(root, 0.42, 0.55, Vector3(0, 1.85, -0.35), Palette.STONE_DARK, Vector3.ZERO, 4, 0.22, 0.9)
+	ModelKit.cyl(root, 0.17, 1.55, Vector3(0, 2.45, -0.35), Palette.STONE, Vector3.ZERO, 8)
+	ModelKit.cyl(root, 0.21, 0.18, Vector3(0, 3.25, -0.35), Palette.STONE_DARK, Vector3.ZERO, 8)
+	ModelKit.box(root, Vector3(2.4, 0.09, 1.9), Vector3(0, 2.05, 0.25), Palette.METAL_DARK, Vector3(0, 0, 5))
+	# Glowing coals at the front.
+	ModelKit.box(root, Vector3(0.95, 0.25, 0.65), Vector3(0, 0.8, 0.32), Palette.METAL_DARK)
+	var glow := MeshInstance3D.new()
+	var glow_mesh := BoxMesh.new()
+	glow_mesh.size = Vector3(0.78, 0.12, 0.5)
+	glow.mesh = glow_mesh
+	glow.material_override = ModelKit.mat(Palette.AMBER_DEEP, 0.6, 0.0, Palette.AMBER, 2.4)
+	glow.position = Vector3(0, 0.95, 0.34)
+	root.add_child(glow)
+	for i in range(5):
+		ModelKit.sphere(root, 0.09, Vector3(-0.28 + i * 0.14, 1.06, 0.34), Palette.AMBER_DEEP, Vector3.ONE, 8, 5, 0.6)
+	var light := OmniLight3D.new()
+	light.name = "ForgeLight"
+	light.position = Vector3(0, 1.15, 0.75)
+	light.light_color = Color("ffb45a")
+	light.light_energy = 1.2
+	light.omni_range = 5.0
+	light.shadow_enabled = false
+	root.add_child(light)
+	# Support poles, log pile and anvil.
+	for side in [-1.0, 1.0]:
+		ModelKit.cyl(root, 0.07, 1.95, Vector3(side * 1.05, 0.98, 0.95), Palette.WOOD_DARK, Vector3.ZERO, 8)
+	var logs := ModelKit.log_pile()
+	logs.position = Vector3(1.45, 0.0, 0.35)
+	logs.rotation_degrees.y = 20.0
+	root.add_child(logs)
+	ModelKit.box(root, Vector3(0.22, 0.5, 0.22), Vector3(-1.15, 0.25, 0.65), Palette.WOOD_DARK)
+	ModelKit.box(root, Vector3(0.75, 0.22, 0.28), Vector3(-1.15, 0.62, 0.65), Palette.METAL_DARK)
+	ModelKit.box(root, Vector3(0.3, 0.22, 0.28), Vector3(-0.72, 0.62, 0.65), Palette.METAL)
+	ModelKit.add_box_collider(root, Vector3(1.8, 1.1, 1.15), Vector3(0, 0.55, 0))
+	return root
 
 
 func _make_closed_sign(house: Node3D) -> Node3D:
