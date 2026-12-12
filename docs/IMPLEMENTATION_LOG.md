@@ -269,3 +269,21 @@ Ver VERSIONS.md (tag v0.5.0 no commit que encerra esta entrega).
 - Import exit 0 em 4s; smoke exit 0 em 6s, **40/40** (grep error|warning = 3, herdados ERR-007 x2 + ERR-008). `--shot` exit 0 em 9s (grep = 1, so ERR-008); shot_plaza inspecionada (barras CONDIÇÃO presentes). Atualizacao em tempo real nao e visivel em foto estatica: validada por smoke + ligacao de sinais no codigo, sem playtest humano.
 ### Limites
 - Tempo humano jogado = 0. HUD com identidade nova (Theme/painel por fase do dia) segue pendente; esta correcao e so a ponte de sinais.
+
+## 2026-12-11 — Lote amplo B2/B4/C1/C2/D parcial (DEC-013)
+### Implementado
+- B2 pulo: acao `jump` (Space, physical 32) em project.godot; `player_3d.gd` com `JUMP_VELOCITY=6.0` (altura ~1 m com gravidade 18), `try_jump()` extraido para smoke determinista, pose `jump` no rig (CharacterRig).
+- B4 ferramentas: itens `axe`/`pickaxe` no Registry (kind tool); acao `toggle_tool` (R, physical 82); `player_3d.cycle_tool()` cicla none->axe->pickaxe->none so entre as possuídas; `CharacterRig.set_tool()` cria `ToolHolder` no braco direito com builders `ModelKit.axe_tool()/pickaxe_tool()`; swing `play_tool_swing` 0,55 s; bonus em `resource_node.gd` (axe em madeira +2, pickaxe em pedra +2, fruta sem bonus); picareta craftavel na bancada apos o martelo (2 sucata + 2 madeira, XP crafting 30); `main.gd` da machado inicial e equipa.
+- C1 objetivo diario: autoload `Objectives` (novo `scripts/systems/objectives.gd`); rotacao madeira 8 -> pedra 6 -> fruta 6; progresso por delta de inventario com guard `_busy` e flag `done` antes de recompensar 5 moedas + XP survival 15 (1x/dia); sinal `Bus.objective_changed`.
+- C2 parcial: morador parado acena (`wave`) quando o jogador esta a <3,5 m, nunca durante dialogo.
+- D parcial: juntas visiveis no `ModelKit.character()` (quadril/joelho/ombro/cotovelo/pescoço ligando membros ao tronco); variacao de tilt (±3°) e escala Y (0,9–1,15) nas arvores GLB dos loops de natureza; `visibility_range` em fern 55 m, bush 65 m, rock 70 m (`asset_library.gd`).
+- HUD: labels de objetivo e ferramenta sempre visiveis (topo esquerdo, sob o relogio), conectados a `Bus.objective_changed`/`Bus.tool_changed`; cor da fase por periodo (manha ambar, tarde creme, noite azul).
+### Testes (tempos crus)
+- Import headless exit 0 (apos corrigir ERR-012); smoke 3D exit 0: **52/52** (40 anteriores + 12 novos: acoes jump/toggle_tool, itens no Registry, machado equipado, objetivo ativo/completa/paga 1x, holder no braco, try_jump sobe e aterrissa, bonus +2); 0 SCRIPT ERROR.
+- `--shot` exit 0: shot_plaza e shot_forest inspecionadas (HUD com "Objetivo: coletar 0/8 Madeira" e "Ferramenta: Machado (R)"); `--perf` exit 0: 644,4 FPS medio, 1995 nos, 816 draw calls, 907 objetos (maquina do responsavel). Contagem de nos abaixo de 4000 mantida.
+### Limites honestos
+- Tempo humano jogado = 0: sem playtest humano; pulo/ferramenta/objetivo validados por smoke determinista + shot, nao por jogo manual.
+- B1 humanoide esqueletico Blender completo adiado (pipeline propria, lote seguinte); C3 chunking do terreno 180 m adiado (malha unica sem emendas, sem ganho medido); video/playback nao validado.
+- Limitacao conhecida: se o inventario estiver cheio no momento da recompensa, `Inventory.add` retorna leftover ignorado e as 5 moedas podem nao ser entregues (registrado, sem correcao neste lote).
+- BUG-012 segue INVESTIGANDO: FPS alto nao reproduz nem prova ausencia do travamento relatado.
+- Sem tag nova (lote parcial, DEC-013).

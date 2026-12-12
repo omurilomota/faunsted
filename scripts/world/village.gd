@@ -318,7 +318,8 @@ func _build_nature() -> void:
 		var y := terrain.height_at(x, z)
 		var node := AssetLibrary.tree(_rng.randf_range(0.85, 1.25))
 		node.position = Vector3(x, y, z)
-		node.rotation_degrees.y = _rng.randf_range(0, 360)
+		node.rotation_degrees = Vector3(_rng.randf_range(-3.0, 3.0), _rng.randf_range(0, 360), _rng.randf_range(-3.0, 3.0))
+		node.scale.y *= _rng.randf_range(0.9, 1.15)
 		_add_generated(node)
 		placed += 1
 
@@ -333,7 +334,8 @@ func _build_nature() -> void:
 			continue
 		var node := AssetLibrary.tree(_rng.randf_range(0.8, 1.1))
 		node.position = Vector3(x, terrain.height_at(x, z), z)
-		node.rotation_degrees.y = _rng.randf_range(0, 360)
+		node.rotation_degrees = Vector3(_rng.randf_range(-3.0, 3.0), _rng.randf_range(0, 360), _rng.randf_range(-3.0, 3.0))
+		node.scale.y *= _rng.randf_range(0.9, 1.15)
 		_add_generated(node)
 		placed += 1
 

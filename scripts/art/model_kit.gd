@@ -751,6 +751,9 @@ static func character(opts: Dictionary) -> Dictionary:
 	leg_r.position = Vector3(0.11, 0.88, 0)
 	body.add_child(leg_r)
 	for leg in [leg_l, leg_r]:
+		# Hip and knee joints keep the limbs visibly linked to the body.
+		sphere(leg, 0.105, Vector3.ZERO, pants, Vector3.ONE, 10, 6)
+		sphere(leg, 0.085, Vector3(0, -0.5, 0), pants, Vector3.ONE, 10, 6)
 		capsule(leg, 0.085, 0.5, Vector3(0, -0.24, 0), pants)
 		capsule(leg, 0.075, 0.42, Vector3(0, -0.62, 0), pants)
 		box(leg, Vector3(0.16, 0.12, 0.28), Vector3(0, -0.84, 0.05), boots)
@@ -771,7 +774,12 @@ static func character(opts: Dictionary) -> Dictionary:
 	arm_r.name = "ArmR"
 	arm_r.position = Vector3(0.24, 1.42, 0)
 	body.add_child(arm_r)
+	# Neck joint links head to torso.
+	sphere(body, 0.085, Vector3(0, 1.5, 0), skin, Vector3.ONE, 10, 6)
 	for arm in [arm_l, arm_r]:
+		# Shoulder and elbow joints keep the arms attached through the swing.
+		sphere(arm, 0.095, Vector3.ZERO, shirt, Vector3.ONE, 10, 6)
+		sphere(arm, 0.07, Vector3(0, -0.32, 0), skin, Vector3.ONE, 10, 6)
 		capsule(arm, 0.07, 0.34, Vector3(0, -0.16, 0), shirt)
 		capsule(arm, 0.06, 0.3, Vector3(0, -0.46, 0), skin)
 		sphere(arm, 0.075, Vector3(0, -0.62, 0), skin, Vector3.ONE, 8, 5)
@@ -805,6 +813,26 @@ static func character(opts: Dictionary) -> Dictionary:
 		"leg_l": leg_l,
 		"leg_r": leg_r,
 	}
+
+
+## Procedural axe held in the hand (Blender GLB is used for the porch prop;
+## the held tool uses the kit so it can swap with the pickaxe cheaply).
+static func axe_tool() -> Node3D:
+	var root := Node3D.new()
+	root.name = "AxeTool"
+	cyl(root, 0.022, 0.55, Vector3(0, 0.1, 0), Palette.WOOD_DARK, Vector3.ZERO, 8)
+	box(root, Vector3(0.2, 0.16, 0.035), Vector3(0.1, 0.34, 0), Palette.METAL)
+	box(root, Vector3(0.05, 0.2, 0.05), Vector3(0, 0.34, 0), Palette.METAL_DARK)
+	return root
+
+
+static func pickaxe_tool() -> Node3D:
+	var root := Node3D.new()
+	root.name = "PickaxeTool"
+	cyl(root, 0.022, 0.55, Vector3(0, 0.1, 0), Palette.WOOD_DARK, Vector3.ZERO, 8)
+	cyl(root, 0.018, 0.42, Vector3(0.08, 0.36, 0), Palette.METAL, Vector3(0, 0, 68), 8)
+	cyl(root, 0.018, 0.42, Vector3(-0.08, 0.36, 0), Palette.METAL, Vector3(0, 0, -68), 8)
+	return root
 
 
 ## The Farfalho in 3D: a round mossy body, leaf ears, a glowing seed core.

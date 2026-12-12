@@ -89,3 +89,10 @@ Nunca apagar entradas após corrigir; atualizar o status.
 - Observado: substituicao de texto inseriu a palavra `reginha` no lugar da correcao do telhado; detectado por leitura do diff antes de rodar o motor.
 - Correcao: substituida pela correcao final (`roof.visible = not player_inside` com comentario A3); validacao seguinte verde.
 - Status: CORRIGIDO antes de qualquer teste (nenhum erro de engine gerado por este item).
+
+## ERR-012 — Parse error `tholder` em character_rig.gd (lote DEC-013, corrigido)
+- Data: 2026-12-11 · Ferramenta: Godot 4.7.2 (`--headless --editor --import --quit`)
+- Mensagem: `SCRIPT ERROR: Parse Error: Identifier "tholder" not declared` em character_rig.gd, com cascata Nonexistent function set_motion em player e Failed to load main.gd (smoke 17/18, exit 1).
+- Causa: erro de digitacao na nova funcao set_tool (`tholder.add_child(tool)` em vez de holder).
+- Correcao: corrigido para `holder`; reimport exit 0 e smoke **52/52** exit 0 com 0 SCRIPT ERROR.
+- Status: CORRIGIDO.

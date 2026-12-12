@@ -121,3 +121,10 @@ Datas ISO; horário America/Sao_Paulo.
 
 ## 2026-12-11 — B3: ponte Needs -> HUD
 - Continuacao apos o lote A1-A4 (89fe14e). Correcao de 1 linha em needs.gd ligando Needs.changed a Bus.needs_changed (BUG-011 CORRIGIDO no codigo). Validacao: import 4s, smoke 40/40 6s, shot 9s com plaza inspecionada; grep so herdados ERR-007/008. Sem playtest humano. Proxima acao unica: B2 pulo (pequeno, isolado) ou B1 humanoides com rig — decisao do responsavel.
+
+## 2026-12-11 — Lote amplo: tudo o pendente possivel (DEC-013)
+- Pedido do responsavel: fazer literalmente tudo o pendente, quebrando a regra de lote unico; escopo maximo seguro em codigo Godot. B1 (humanoides Blender completos), C3 (chunking 180 m), playtest humano e video adiados com registro honesto.
+- Feito: B2 pulo (Space) + pose jump; B4 machado/picaretas equipaveis (R), bonus +2, swing, picareta na bancada; C1 objetivo diario rotativo com recompensa 1x/dia; HUD objetivo/ferramenta/cor de fase; C2 aceno do morador perto; D juntas visiveis + tilt/escala de arvores + visibility_range fern/bush/rock.
+- Testes: import exit 0 apos ERR-012 (tholder) corrigido; smoke 52/52 exit 0, 0 SCRIPT ERROR; shot exit 0 com plaza/forest inspecionadas (HUD objetivo/ferramenta visivel); perf: 644,4 FPS, 1995 nos, 816 draw calls. Sem playtest humano (tempo jogado = 0).
+- Limites: BUG-012 segue INVESTIGANDO; objetivo pode nao pagar se inventario cheio no momento (registrado); sem tag nova (lote parcial).
+- Proxima acao unica: playtest humano curto no jogo real (ou B1 humanoides Blender) — decisao do responsavel.

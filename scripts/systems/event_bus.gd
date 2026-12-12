@@ -22,3 +22,5 @@ signal sleep_finished(hours: float)
 signal player_spawned(player: Node3D)
 signal shop_toggled(open: bool)
 signal help_given
+signal objective_changed(text: String, progress: int, goal: int, done: bool)
+signal tool_changed(tool_id: String)

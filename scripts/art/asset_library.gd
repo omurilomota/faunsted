@@ -67,6 +67,7 @@ static func rock(scale_mul := 1.0) -> Node3D:
 	node.name = "RockBlender"
 	node.scale = Vector3.ONE * scale_mul
 	ModelKit.add_cylinder_collider(node, 0.75 * scale_mul, 0.9 * scale_mul, Vector3(0, 0.45 * scale_mul, 0))
+	ModelKit.limit_visibility(node, 70.0)
 	return node
 
 
@@ -75,6 +76,7 @@ static func fern(scale_mul := 1.0) -> Node3D:
 	var node: Node3D = FERN.instantiate()
 	node.name = "FernBlender"
 	node.scale = Vector3.ONE * scale_mul
+	ModelKit.limit_visibility(node, 55.0)
 	return node
 
 
@@ -83,6 +85,7 @@ static func bush(scale_mul := 1.0) -> Node3D:
 	var node: Node3D = BUSH.instantiate()
 	node.name = "BushBlender"
 	node.scale = Vector3.ONE * scale_mul
+	ModelKit.limit_visibility(node, 65.0)
 	return node
 
 

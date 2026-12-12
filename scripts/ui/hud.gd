@@ -12,6 +12,8 @@ const PANEL_BG := Color(0.055, 0.075, 0.08, 0.9)
 var _root: Control
 var _clock_label: Label
 var _phase_label: Label
+var _objective_label: Label
+var _tool_label: Label
 var _event_chip: Label
 var _creature_label: Label
 var _bars: Dictionary = {}
@@ -80,6 +82,11 @@ func _build() -> void:
 	left_box.add_child(_event_chip)
 	_creature_label = _label("", 12, Color("9fb4a0"))
 	left_box.add_child(_creature_label)
+	_objective_label = _label("", 12, AMBER)
+	_objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	left_box.add_child(_objective_label)
+	_tool_label = _label("", 12, MUTED)
+	left_box.add_child(_tool_label)
 
 	# Needs, top right.
 	var right := PanelContainer.new()
@@ -301,6 +308,8 @@ func _connect_signals() -> void:
 	Bus.sleep_started.connect(_on_sleep_started)
 	Bus.sleep_finished.connect(_on_sleep_finished)
 	Bus.inventory_changed.connect(func(): if _open_panel == "inventory": _refresh_inventory())
+	Bus.objective_changed.connect(func(text: String, _p: int, _g: int, _d: bool): _objective_label.text = text)
+	Bus.tool_changed.connect(_on_tool_changed)
 
 
 func _process(_delta: float) -> void:
@@ -326,6 +335,19 @@ func _creature_trust() -> float:
 func _update_clock() -> void:
 	_clock_label.text = "Dia %d · %s" % [WorldClock.day, WorldClock.time_string()]
 	_phase_label.text = WorldClock.phase()
+	match WorldClock.phase():
+		"manhã":
+			_phase_label.add_theme_color_override("font_color", AMBER)
+		"tarde":
+			_phase_label.add_theme_color_override("font_color", CREAM)
+		"noite":
+			_phase_label.add_theme_color_override("font_color", Color("8fb0d9"))
+		_:
+			_phase_label.add_theme_color_override("font_color", Color("9aa89e"))
+
+
+func _on_tool_changed(tool_id: String) -> void:
+	_tool_label.text = "Ferramenta: %s (R)" % (Registry.item_name(tool_id) if tool_id != "" else "nenhuma")
 
 
 func _update_needs() -> void:

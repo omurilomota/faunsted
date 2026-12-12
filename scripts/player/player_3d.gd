@@ -8,6 +8,7 @@ const RUN_SPEED := 6.1
 const ACCELERATION := 16.0
 const DECELERATION := 20.0
 const GRAVITY := 18.0
+const JUMP_VELOCITY := 6.0
 
 var rig: CharacterRig
 var camera_rig: CameraRig
@@ -19,6 +20,8 @@ var _step_timer := 0.0
 var _sprinting := false
 var _safe_ground := Vector3.ZERO
 var _has_safe_ground := false
+var equipped_tool := ""
+var _was_on_floor := false
 
 
 func _ready() -> void:
@@ -93,13 +96,20 @@ func _physics_process(delta: float) -> void:
 		velocity.y = -0.5
 		floor_snap_length = 0.6
 		remember_safe_ground()
+	if Input.is_action_just_pressed("jump"):
+		try_jump()
 	move_and_slide()
 	_check_kill_plane()
+	_was_on_floor = is_on_floor()
 
 	var horizontal := Vector2(velocity.x, velocity.z)
 	var speed_ratio := horizontal.length() / RUN_SPEED
 	rig.set_motion(speed_ratio)
-	if horizontal.length() > 0.4:
+	if not is_on_floor():
+		rig.set_activity("jump")
+	elif _tool_timer_active():
+		pass
+	elif horizontal.length() > 0.4:
 		rig.rotation.y = lerp_angle(rig.rotation.y, atan2(-velocity.x, -velocity.z), minf(1.0, delta * 12.0))
 		rig.set_activity("walk" if not _sprinting else "walk")
 		_step_timer -= delta
@@ -143,6 +153,10 @@ func _update_interaction() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if controls_locked:
 		return
+	if event.is_action_pressed("toggle_tool"):
+		cycle_tool()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("toggle_view") and camera_rig != null:
 		camera_rig.toggle_view()
 		rig.visible = not camera_rig.first_person
@@ -152,6 +166,50 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _current.can_use(self):
 			_current.use(self)
 			get_viewport().set_input_as_handled()
+
+
+## B2 jump: SPACE. Extracted so the smoke test can call it deterministically.
+func try_jump() -> bool:
+	if controls_locked or not is_on_floor():
+		return false
+	velocity.y = JUMP_VELOCITY
+	floor_snap_length = 0.0
+	return true
+
+
+func _tool_timer_active() -> bool:
+	return rig != null and rig._tool_timer > 0.0
+
+
+func swing_tool(kind: String) -> void:
+	if rig != null:
+		rig.play_tool_swing(kind)
+
+
+## B4: cycle none -> axe -> pickaxe -> none, only among owned tools.
+func cycle_tool() -> String:
+	var owned: Array[String] = []
+	if Inventory.has("axe"):
+		owned.append("axe")
+	if Inventory.has("pickaxe"):
+		owned.append("pickaxe")
+	if owned.is_empty():
+		set_tool("")
+		Bus.toast.emit("Você não tem machado nem picareta.", "warn")
+		return ""
+	var idx := owned.find(equipped_tool)
+	var next := owned[(idx + 1) % owned.size()] if idx >= 0 else owned[0]
+	set_tool(next)
+	return next
+
+
+func set_tool(tool_id: String) -> void:
+	equipped_tool = tool_id
+	if rig != null:
+		rig.set_tool(tool_id)
+	Bus.tool_changed.emit(tool_id)
+	if tool_id != "":
+		Bus.toast.emit("Ferramenta equipada: %s (R troca)" % Registry.item_name(tool_id), "info")
 
 
 func lock_controls(value: bool) -> void:

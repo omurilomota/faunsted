@@ -155,6 +155,34 @@ func _run() -> void:
 	main.camera_rig.toggle_view()
 	check("volta para terceira pessoa", not main.camera_rig.first_person)
 
+	print("== lote B/C: pulo, ferramentas, objetivo ==")
+	check("ação jump existe", InputMap.has_action("jump"))
+	check("ação toggle_tool existe", InputMap.has_action("toggle_tool"))
+	check("machado no Registry", not Registry.item("axe").is_empty())
+	check("picareta no Registry", not Registry.item("pickaxe").is_empty())
+	check("jogador começa com machado equipado", player.equipped_tool == "axe")
+	check("objetivo diário ativo", Objectives.current_id != "" and Objectives.goal > 0)
+	var coin_before := Inventory.count("coin")
+	Inventory.add(Objectives.current_id, Objectives.goal)
+	check("objetivo completa com coleta", Objectives.done)
+	check("objetivo paga 5 moedas uma vez", Inventory.count("coin") >= coin_before + 5)
+	check("holder da ferramenta existe no braço", player.rig.refs["arm_r"].get_node_or_null("ToolHolder") != null)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var jumped := player.try_jump()
+	check("try_jump sobe quando no chão", jumped and player.velocity.y > 0.0)
+	await get_tree().create_timer(1.2).timeout
+	check("jogador aterrissa após o pulo", player.is_on_floor())
+	var res := ResourceNode.new()
+	res.resource_id = "wood"
+	res.amount = 2
+	res.uses = 3
+	add_child(res)
+	var wood_before := Inventory.count("wood")
+	res.use(player)
+	check("machado dá bônus +2 em madeira", Inventory.count("wood") >= wood_before + 4)
+	res.queue_free()
+
 	print("== desempenho ==")
 	var nodes := get_tree().get_node_count()
 	print("   nós na cena: %d" % nodes)

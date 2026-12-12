@@ -32,6 +32,8 @@ func _ready() -> void:
 	Inventory.add("coin", 25)
 	Inventory.add("berry", 3)
 	Inventory.add("water", 1)
+	Inventory.add("axe", 1)
+	player.set_tool("axe")
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Bus.toast.emit("Você acordou na sua casa. A vila está lá fora.", "info")

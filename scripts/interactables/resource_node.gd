@@ -42,12 +42,27 @@ func can_use(_player: Node) -> bool:
 	return _remaining > 0
 
 
-func use(_player: Node) -> void:
+func use(player_node: Node) -> void:
 	if _remaining <= 0:
 		return
 	_remaining -= 1
 	var gained := amount
+	var tool := ""
+	if player_node != null and "equipped_tool" in player_node:
+		tool = str(player_node.equipped_tool)
+	var bonus := 0
+	if tool == "axe" and resource_id == "wood":
+		bonus = 2
+	elif tool == "pickaxe" and resource_id == "stone":
+		bonus = 2
+	gained += bonus
 	Inventory.add(resource_id, gained)
+	if player_node != null and player_node.has_method("swing_tool"):
+		player_node.swing_tool("chop" if resource_id == "wood" else "mine")
+	elif player_node is Player3D:
+		var p := player_node as Player3D
+		if p.rig != null:
+			p.rig.play_tool_swing("chop" if resource_id == "wood" else "mine")
 	Progression.add_xp("survival", 4.0)
 	Audio.play("pickup", -12.0, randf_range(0.95, 1.1))
 	Bus.toast.emit("+%d %s" % [gained, Registry.item_name(resource_id)], "pickup")

@@ -109,4 +109,5 @@ REABERTO · NÃO REPRODUZIDO · ADIADO.
 - Data: 2026-12-11 · Categoria: movimento/colisao · Gravidade: media
 - Observado: sintoma relatado ao jogar; terreno e malha unica HeightMap (sem emendas entre pecas) e snap dinamico ja existia.
 - Acao: safe_margin do jogador e moradores de 0.04 (padrao 0.08). Sem playtest humano nesta sessao, a causa NAO foi reproduzida nem confirmada.
+- Atualizacao 2026-12-11 (DEC-013): `--perf` medido: 644,4 FPS medio, 1995 nos, 816 draw calls, 907 objetos (RTX 4060, maquina do responsavel). FPS alto sem causa reproduzida nao prova ausencia de travamento em jogo (pode ser hitch de frame, questao de percecao ou hardware diferente).
 - Status: **INVESTIGANDO** (nao declarar corrigido sem reproducao em jogo).

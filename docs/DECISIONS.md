@@ -139,3 +139,9 @@ Justificativa · Consequências · Status.
   entra. DEC-008/010/011 ficam registrados como histórico desta decisão.
 - Origem: responsável (escolha direta nesta conversa, "Voltar ao 3D" +
   "Farfalho-âncora 3D"). Status: **aprovada**.
+
+## DEC-013 — Lote amplo B2/B4/C1/C2/D parcial (pulo, ferramentas, objetivo diário)
+- Data: 2026-12-11.
+- Contexto: o responsável pediu fazer "literalmente tudo o que tem de pendente", quebrando a regra de lote único pequeno. Escopo máximo seguro em código Godot foi executado; B1 (humanoides esqueléticos Blender) e C3 (chunking do terreno) seguem adiados por exigirem pipeline/malha própria sem ganho medido, e playtest humano/vídeo seguem pendentes.
+- Decisão: pulo (Space, `JUMP_VELOCITY=6.0`, pose `jump` no rig), ferramentas equipáveis (R cicla machado/picaretas possuídas; machado inicial; picareta craftável na bancada após o martelo por 2 sucata + 2 madeira; bônus +2 em madeira/pedra com swing de 0,55 s), objetivo diário rotativo (madeira 8 → pedra 6 → fruta 6, recompensa 5 moedas + XP survival 15 uma vez/dia), HUD com objetivo/ferramenta/fase, aceno do morador parado a <3,5 m, juntas visíveis no rig humanoide, variação de tilt/escala nas árvores GLB e `visibility_range` em fern (55 m)/bush (65 m)/rock (70 m).
+- Origem: responsável ("faça literalmente tudo" + verificação padrão atual). Status: **aprovada; implementada e validada por import/smoke 52/52/`--shot`/`--perf` (644 FPS, 1995 nós nesta máquina); sem playtest humano**. Sem tag nova (lote parcial).

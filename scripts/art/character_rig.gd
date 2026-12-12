@@ -12,6 +12,9 @@ var _speed := 0.0
 var _activity := "idle"
 var _time := 0.0
 var _activity_time := 0.0
+var _tool_timer := 0.0
+var _tool_activity := ""
+var current_tool := ""
 
 
 func setup(look: Dictionary) -> void:
@@ -36,11 +39,45 @@ func activity() -> String:
 	return _activity
 
 
+## Equips a held tool in the right hand. "" clears it. The tool pivot is
+## created once on the right arm and its children are swapped.
+func set_tool(tool_id: String) -> void:
+	current_tool = tool_id
+	if refs.is_empty():
+		return
+	var arm_r: Node3D = refs["arm_r"]
+	var holder := arm_r.get_node_or_null("ToolHolder") as Node3D
+	if holder == null:
+		holder = Node3D.new()
+		holder.name = "ToolHolder"
+		holder.position = Vector3(0, -0.62, 0.05)
+		arm_r.add_child(holder)
+	for child in holder.get_children():
+		child.queue_free()
+	var tool: Node3D
+	match tool_id:
+		"axe":
+			tool = ModelKit.axe_tool()
+		"pickaxe":
+			tool = ModelKit.pickaxe_tool()
+		_:
+			return
+	holder.add_child(tool)
+
+
+## One-shot swing (chop/mine) layered over the walk/idle pose.
+func play_tool_swing(kind: String) -> void:
+	_tool_activity = kind
+	_tool_timer = 0.55
+
+
 func _process(delta: float) -> void:
 	if refs.is_empty():
 		return
 	_time += delta
 	_activity_time += delta
+	if _tool_timer > 0.0:
+		_tool_timer -= delta
 	if _speed > 0.05:
 		_phase += delta * (5.0 + 7.0 * _speed)
 	else:
@@ -75,6 +112,15 @@ func _process(delta: float) -> void:
 		arm_l.rotation.z += sin(_time * 1.3) * 0.02
 		arm_r.rotation.z -= sin(_time * 1.3) * 0.02
 		head.rotation.y = sin(_time * 0.5) * 0.08
+
+	if _tool_timer > 0.0 and _tool_activity != "":
+		var t := clampf(_tool_timer / 0.55, 0.0, 1.0)
+		var swing_tool := sin((1.0 - t) * PI) * 1.1
+		arm_r.rotation.x = -0.4 - swing_tool
+		arm_r.rotation.z = -0.1
+		body.rotation.x += 0.1 * swing_tool
+	elif _tool_timer <= 0.0:
+		_tool_activity = ""
 
 	match _activity:
 		"hammer":
@@ -117,6 +163,13 @@ func _process(delta: float) -> void:
 			arm_l.rotation.x = -1.1
 			arm_r.rotation.x = -1.1
 			body.rotation.x = 0.08
+		"jump":
+			leg_l.rotation.x = -0.7
+			leg_r.rotation.x = 0.35
+			arm_l.rotation.z = 0.8
+			arm_r.rotation.z = -0.8
+			arm_l.rotation.x = -0.4
+			arm_r.rotation.x = -0.4
 
 	if look_target != null and is_instance_valid(look_target):
 		var to := look_target.global_position - global_position

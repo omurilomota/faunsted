@@ -159,7 +159,13 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
 		rig.set_motion(0.0)
-		rig.set_activity(_activity)
+		# C2: a standing villager waves when the player is close.
+		var wave := false
+		if player != null and is_instance_valid(player):
+			var dp := player.global_position - global_position
+			dp.y = 0.0
+			wave = dp.length() < 3.5
+		rig.set_activity("wave" if wave else _activity)
 
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
