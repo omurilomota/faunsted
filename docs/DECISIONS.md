@@ -72,6 +72,9 @@ Justificativa · Consequências · Status.
   `ART_BIBLE.md`/`PIPELINE_2D.md`; escopo e aceite em `VERTICAL_SLICE.md`.
 - Origem: responsável (texto colado + 'voce decide tudo').
 - Status: aprovada e em execução (Fase 0 feita; piloto Fase 1 em curso).
+- Confirmação posterior: em 2026-12-11 o responsável reconfirmou nesta
+  conversa que o 2D é o alvo e que o 3D fica como histórico (ver DEC-011).
+  O status acima permanece aprovado, agora com confirmação direta e datada.
 
 ## DEC-009 — Slice 3D preservado como histórico; nada é apagado
 - Data: 2026-12-11.
@@ -98,3 +101,19 @@ Justificativa · Consequências · Status.
   registrada, não disfarçada.
 - Origem: responsável (critério do documento colado) + IA (operacionalização).
 - Status: aprovada; régua aplicada a partir do piloto Farfalho 2D.
+
+## DEC-011 — Direção reconfirmada pelo responsável: 2D é o alvo; 3D é histórico
+- Data: 2026-12-11.
+- Contexto: um diagnóstico externo questionou se a transição para 2D tinha
+  sido autorizada ou decidida pelo agente sozinho, porque o corpo do README
+  ainda chamava o slice 3D de nova direção. O responsável revisou e decidiu
+  nesta conversa, com registro separado de proposta e decisão.
+- Decisão: o alvo oficial é o jogo 2D top-down em `prototype-2d/`. O slice 3D
+  na raiz fica preservado como histórico (tag `v0.5.0`), sem trabalho novo.
+  A correção desta decisão inclui tirar do README a frase que chamava o 3D
+  de nova direção atual.
+- Origem: responsável (escolha direta nesta conversa). Status: **aprovada**.
+- Consequência prática: o próximo passo de arte é um asset-âncora bem feito
+  no padrão final, para medir os demais assets; o asset concreto será
+  escolhido com o responsável antes de produzir. DEC-008 segue aprovada e
+  ganha a confirmação datada acima; esta DEC-011 não apaga o histórico.

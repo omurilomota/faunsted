@@ -17,8 +17,8 @@ Este repositório contém:
 
 | Caminho | O que é |
 | --- | --- |
-| raiz | **Vertical slice 3D** — a nova direção do jogo (branch `prototype-3d`) |
-| `prototype-2d/` | **Protótipo 2D anterior**, preservado e funcional como referência de design |
+| raiz | **Histórico preservado** — slice 3D (tag `v0.5.0`); não é a direção atual e não recebe trabalho novo |
+| `prototype-2d/` | **Jogo canônico atual** — 2D top-down; rodar com `godot --path prototype-2d` |
 
 ---
 
