@@ -241,3 +241,23 @@ Ver VERSIONS.md (tag v0.5.0 no commit que encerra esta entrega).
 - Blender final exit 0 em 4s; sonda JSON do GLB: anims [idle, interact, tired, walk], skins 1/10 juntas, 18 skinnados, 10 materiais.
 - Import 3D exit 0 em 5s; smoke 3D exit 0 em 7s: **40/40** (WARNING pre-existente de ObjectDB vazado mantido, nao e defeito novo); `--shot` 3D exit 0 em 10s, `shot_creature.png` inspecionada: jogador de costas na clareira, prompt "E · Oferecer fruta ao Farfalho" — a criatura nao esta no enquadramento; portanto NAO afirmo o ancora em jogo (preview Blender + JSON do GLB sao a evidencia atual). Shots regeneradas revertidas via `git checkout`.
 - Limitacoes: tempo humano jogado = 0; sem playtest humano; playback dos clipes no jogo nao foi visto em movimento (frames do harness 3D nao cobrem close da criatura); humanoides seguem com `CharacterRig` procedural (proximo lote apos aprovar o ancora); `farfalho.glb` antigo permanece como fallback. Sem tag nova (lote parcial).
+
+## 2026-12-11 — Fundacao A1-A4 (prompt externo) — auditoria + correcoes
+### Auditoria (codigo real, nao README)
+- README/DECISIONS desatualizados ignorados como fonte neste lote (DEC-012 vigente no repo: 3D canonico, prototype-2d historico). README.md e DECISIONS.md NAO tocados neste lote.
+- A1: terreno SIZE 180 unico (HeightMapShape3D 181x181, 1m/celula, sem emendas de malha). Sem paredes de perimetro e sem kill plane: alem de +/-90 m o jogador caia sem retorno (sintoma 2 confirmado no codigo).
+- A2: `safe_margin` nao configurado (padrao Godot 0.08, acima da faixa 0.001-0.01 do prompt). Snap dinamico ja existia (0.6 chao/0.0 ar).
+- A3: SpringArm3D ja existia (mask layer 1, shape esfera 0.22, margin 0.25, near 0.08). Telhado so era oculto quando jogador dentro E camera fora; com camera dentro, o forro aparecia (sintoma 11).
+- A4: terreno ja usava roughness 0.95 + vertex color com ruido; faltava especular baixo explicito e variacao facetada. Env: tonemap ACES ja ativo.
+- B3 (auditado, NAO implementado neste lote): `Bus.needs_changed` e HUD (`_update_needs` conectado) existem, mas ninguem emite `Bus.needs_changed` — o sinal `Needs.changed` e emitido por needs.gd/well.gd e nunca chega a HUD (sintomas 3/4). Correcao proposta de 1 linha registrada em AGENT_ANALYSIS; fica para o lote B.
+- B1/B2/B4/C1-C3/D: auditados como pendentes (humanoides CharacterRig procedural sem clipes; sem pulo: player_3d.gd so gravidade/snap; machado e prop decorativo; sem sistema de objetivos no slice 3D; mapa 180 m). Farfalho-ancora 3D ja tem rig+4 clipes (lote anterior), close em jogo segue nao verificado.
+### Correcoes aplicadas (fallback-safe, sem flags de engine)
+- A1 `terrain.gd`: constantes PERIMETER=88, KILL_Y=-8; 4 paredes invisiveis BoxShape no mesmo StaticBody do terreno (span 178, altura 12 de y=-2 a 10, quinas sobrepostas). `player_3d.gd`: `_safe_ground` atualizado so `is_on_floor()` dentro do perimetro; abaixo de KILL_Y, `teleport()` para o ultimo ponto seguro (ou spawn).
+- A2: `safe_margin = 0.04` no jogador e nos moradores (villager.gd). Causa do travamento NAO reproduzida em playtest humano; registrada como parcial em BUGS.md.
+- A3: `camera_rig.gd`/`camera_rig.tscn` margin 0.25 -> 0.1 (near 0.08 conferido, mantido); `village.gd _process`: `roof.visible = not player_inside` (telhado+forro ocultos sempre que o jogador esta dentro, com camera dentro ou fora). Erro de edicao proprio corrigido antes de validar: texto `reginha` inserido por engano em village.gd substituido pela correcao final (ver ERRORS ERR-011).
+- A4 `terrain.gd`: variacao quantizada em patches de 2 m + speckle fino; `metallic=0`, `metallic_specular=0.18`. `model_kit.gd mat()`: `metallic_specular=0.18` (vidros/janelas mantem material proprio). SSAO tentado e REMOVIDO: renderer Mobile nao suporta (ERR-010); tonemap ACES ja estava ativo.
+### Testes (tempos crus, date +%s)
+- Baseline pre-edicao: HEAD 576679a; import exit 0 em 3s; smoke exit 0 em 6s, **40/40**.
+- Final: import exit 0 em 3s; smoke exit 0 em 6s, **40/40** (grep error|warning = 3 ocorrencias, todas herdadas ERR-007 lambda x2 + ERR-008 ObjectDB 6; 1a rodada com SSAO tinha 4, removida). `--shot` exit 0 em 9s, grep = 0; inspecionadas shot_plaza (chao com variacao, sem reflexo plastico), shot_house (interior legivel, sem forro), shot_forest (terreno/caminho). Demais shots geradas sem inspecao individual declarada.
+- Limites honestos: tempo humano jogado = 0 (sem playtest humano); travamento ao jogar nao reproduzido; kill plane/paredes validados por codigo+smoke, nao por queda manual em jogo; close do Farfalho-ancora em jogo segue pendente; `--perf` nao rodado. Sem tag nova (lote parcial). Sujeira pre-existente declarada: `source_assets/blender/*.import` nao versionados, fora do commit.
+

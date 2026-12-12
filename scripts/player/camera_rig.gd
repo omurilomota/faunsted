@@ -2,7 +2,7 @@ class_name CameraRig
 extends Node3D
 ## Third-person orbit camera: yaw on the mouse, pitch clamped, spring arm for
 ## collision, smoothed follow. The arm keeps the camera out of walls and the
-## roof is hidden by the village while the player is indoors.
+## roof is hidden by the village while the player is indoors (A3).
 
 @export var sensitivity := 0.0026
 @export var min_pitch := -62.0
@@ -39,8 +39,8 @@ func _ready() -> void:
 	if _spring == null:
 		_spring = SpringArm3D.new()
 		_spring.name = "Spring"
-		_spring.spring_length = _distance
-		_spring.margin = 0.25
+		_spring.		spring_length = _distance
+		_spring.margin = 0.1
 		_spring.collision_mask = 1
 		var shape := SphereShape3D.new()
 		shape.radius = 0.22
@@ -118,7 +118,7 @@ func _physics_process(delta: float) -> void:
 	_pitch_node.rotation_degrees.x = _pitch
 	_distance = lerpf(_distance, _distance_target, minf(1.0, delta * (14.0 if first_person else 8.0)))
 	_spring.spring_length = maxf(0.0, _distance)
-	_spring.margin = 0.0 if first_person else 0.25
+	_spring.margin = 0.0 if first_person else 0.1
 
 
 ## Points the camera behind the player after a teleport or a long dialogue.

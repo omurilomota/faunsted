@@ -12,7 +12,7 @@ script = ExtResource("1_cam")
 
 [node name="Spring" type="SpringArm3D" parent="Pitch"]
 spring_length = 4.2
-margin = 0.25
+margin = 0.1
 collision_mask = 1
 shape = SubResource("SphereShape3D_spring")
 

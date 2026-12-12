@@ -81,3 +81,32 @@ REABERTO · NÃO REPRODUZIDO · ADIADO.
 - Verificação: import headless exit 0; smoke 40/40; `--shot` regenerado sem
   erro de script. Status: **CORRIGIDO** (revisão visual por vídeo pendente no
   lote de gameplay; não declarar FPS novo sem rodar `--perf`).
+
+## BUG-009 — Queda do mapa: sem perimetro nem kill plane (A1)
+- Data: 2026-12-11 · Categoria: fundacao/fisica · Gravidade: alta
+- Observado (auditoria de codigo + sintoma do responsavel): terreno 180x180 sem paredes de borda e sem kill plane; fora do HeightMap o corpo caia para sempre.
+- Causa: ausencia total dos dois mecanismos em terrain.gd/player_3d.gd (confirmado por leitura, nao por playtest nesta sessao).
+- Correcao: paredes invisiveis em +/-88 m no StaticBody do terreno (quinas sobrepostas, y -2..10) + kill plane em y<-8 com respawn no ultimo ponto seguro (is_on_floor dentro do perimetro).
+- Regressao: import 3s exit 0; smoke 40/40 em 6s; --shot 9s. Sem playtest humano: queda manual nao foi executada em jogo.
+- Status: **CORRIGIDO no codigo; AGUARDANDO TESTE em jogo**.
+
+## BUG-010 — Camera mostrava forro/telhado dentro das casas (A3)
+- Data: 2026-12-11 · Categoria: camera/interior · Gravidade: media
+- Observado: cutaway so ocultava o telhado quando a camera estava fora; com a camera dentro, o forro ocupava a vista.
+- Causa: condicao `player_inside and not camera_inside` em village.gd; SpringArm com margin 0.25 maior que o recomendado.
+- Correcao: `roof.visible = not player_inside`; margin 0.1 em camera_rig.gd/.tscn; near 0.08 conferido e mantido.
+- Regressao: shot_house inspecionada (interior legivel, sem forro) + smoke 40/40.
+- Status: **CORRIGIDO** (validado por shot headless; sem playtest humano).
+
+## BUG-011 — HUD de necessidades nao atualiza em tempo real (B3, NAO corrigido neste lote)
+- Data: 2026-12-11 · Categoria: UI/sinais · Gravidade: media
+- Observado (sintomas 3/4 do responsavel + auditoria): barras da HUD so atualizam no _ready.
+- Causa localizada: `Bus.needs_changed` tem ouvinte no hud.gd, mas ninguem o emite; needs.gd emite o sinal proprio `changed` (e well.gd tambem), que a HUD nunca escuta.
+- Correcao proposta (lote B, 1 linha): needs.gd conectar/emitir `Bus.needs_changed` junto de cada `changed.emit()` (ou hud.gd escutar Needs.changed). Nao aplicada: ordem A antes de B.
+- Status: **ABERTO** (causa provada no codigo; correcao pendente de lote).
+
+## BUG-012 — Travamento em partes do mapa (A2, causa nao reproduzida)
+- Data: 2026-12-11 · Categoria: movimento/colisao · Gravidade: media
+- Observado: sintoma relatado ao jogar; terreno e malha unica HeightMap (sem emendas entre pecas) e snap dinamico ja existia.
+- Acao: safe_margin do jogador e moradores de 0.04 (padrao 0.08). Sem playtest humano nesta sessao, a causa NAO foi reproduzida nem confirmada.
+- Status: **INVESTIGANDO** (nao declarar corrigido sem reproducao em jogo).

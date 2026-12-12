@@ -42,6 +42,7 @@ func setup(npc_id: String) -> void:
 	name = "Villager_%s" % npc_id
 	collision_layer = 4
 	collision_mask = 1
+	safe_margin = 0.04
 	# Authored collision in villager.tscn when present; create only as fallback.
 	if get_node_or_null("Collision") == null:
 		var shape := CollisionShape3D.new()

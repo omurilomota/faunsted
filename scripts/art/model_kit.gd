@@ -26,6 +26,9 @@ static func mat(color: Color, roughness := 0.9, metallic := 0.0,
 	material.albedo_color = color
 	material.roughness = roughness
 	material.metallic = metallic
+	# A4: low specular keeps matte kit materials from reading as shiny plastic;
+	# glass/windows override this where a reflection is intended.
+	material.metallic_specular = 0.18
 	if emission_energy > 0.0:
 		material.emission_enabled = true
 		material.emission = emission

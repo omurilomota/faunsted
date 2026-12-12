@@ -17,11 +17,14 @@ var _probe: Area3D
 var _current: Interactable
 var _step_timer := 0.0
 var _sprinting := false
+var _safe_ground := Vector3.ZERO
+var _has_safe_ground := false
 
 
 func _ready() -> void:
 	collision_layer = 2
 	collision_mask = 1
+	safe_margin = 0.04
 	# Prefer the authored Rig/Probe placed in player.tscn; create them only
 	# when the scene was built by code (tests, older saved scenes).
 	rig = get_node_or_null("Rig") as CharacterRig
@@ -89,7 +92,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = -0.5
 		floor_snap_length = 0.6
+		remember_safe_ground()
 	move_and_slide()
+	_check_kill_plane()
 
 	var horizontal := Vector2(velocity.x, velocity.z)
 	var speed_ratio := horizontal.length() / RUN_SPEED
@@ -161,6 +166,19 @@ func lock_controls(value: bool) -> void:
 func face(direction: Vector3) -> void:
 	if direction.length() > 0.01:
 		rig.rotation.y = atan2(-direction.x, -direction.z)
+
+
+## Kill plane (A1): below the terrain every body falls forever. Remember
+## the last grounded spot inside the perimeter and respawn there.
+func remember_safe_ground() -> void:
+	if absi(global_position.x) <= Terrain.PERIMETER and absi(global_position.z) <= Terrain.PERIMETER:
+		_safe_ground = global_position
+		_has_safe_ground = true
+
+
+func _check_kill_plane() -> void:
+	if global_position.y < Terrain.KILL_Y:
+		teleport(_safe_ground + Vector3(0, 0.5, 0) if _has_safe_ground else Vector3(0, 1.0, 0))
 
 
 func teleport(position: Vector3) -> void:

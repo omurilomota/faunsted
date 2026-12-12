@@ -55,6 +55,7 @@ func _build() -> void:
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
 	environment.tonemap_exposure = 0.95
 	environment.tonemap_white = 1.0
+	# A4: SSAO nao e suportado no renderer Mobile (registrado em ERRORS); tonemap ACES + specular baixo sao a correcao valida aqui.
 	environment.fog_enabled = true
 	environment.fog_light_color = Color("b8c4c0")
 	environment.fog_density = 0.003

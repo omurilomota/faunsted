@@ -77,3 +77,15 @@ Nunca apagar entradas após corrigir; atualizar o status.
 - Data: 2026-12-11 · Onde: `source_assets/blender/build_camp_2d.py` (lote 2).
 - Erro 1: `SyntaxError: '(' was never closed` (Blender exit 1 em 1s, 0 renders) apos edicao das laminas da tenda remover um `)`; corrigido adicionando o parenteses faltante e reexecutado com exit 0 (6 renders em 7s).
 - Erro 2 (qualidade): laminas de caixa inclinadas da tenda nao liam como tenda em 2 rodadas inspecionadas; substituidas por prisma triangular proprio (+frente escura e porta), leituravel no frame e no shot. Chama palida nas descricoes automaticas das rodadas 1-2: refeita como gotas empilhadas saturadas (#D95F26/#F2B761/#FFD98A) e confirmada por amostragem de pixels (laranja 184,88,32 presente). Status: CORRIGIDO, com ressalva menor (patch claro no flanco da tenda).
+
+## ERR-010 — SSAO nao suportado no renderer Mobile (A4)
+- Data: 2026-12-11 · Ferramenta: Godot 4.7.2 (`--headless -- --smoke`)
+- Mensagem: `WARNING: Screen-space ambient occlusion (SSAO) is only available when using the Forward+ or Compatibility renderers.`
+- Acao: `ssao_enabled` ligado na 1a rodada (smoke 40/40, grep error|warning = 4) e removido; rodada final grep = 3 (so herdados). Correcao A4 valida mantida: roughness 0.95, metallic_specular 0.18, variacao facetada; tonemap ACES ja ativo.
+- Status: CORRIGIDO (SSAO removido; nao reativar sem trocar o renderer).
+
+## ERR-011 — Texto `reginha` inserido por engano em village.gd (corrigido)
+- Data: 2026-12-11 · Onde: `scripts/world/village.gd` (_process, cutaway A3)
+- Observado: substituicao de texto inseriu a palavra `reginha` no lugar da correcao do telhado; detectado por leitura do diff antes de rodar o motor.
+- Correcao: substituida pela correcao final (`roof.visible = not player_inside` com comentario A3); validacao seguinte verde.
+- Status: CORRIGIDO antes de qualquer teste (nenhum erro de engine gerado por este item).

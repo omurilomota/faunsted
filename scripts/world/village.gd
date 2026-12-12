@@ -516,10 +516,11 @@ func _process(_delta: float) -> void:
 		var player_local := house.to_local(player.global_position)
 		var camera_inside := rect.has_point(Vector2(camera_local.x, camera_local.z))
 		var player_inside := rect.has_point(Vector2(player_local.x, player_local.z))
-		# Cutaway only when the player is indoors but the camera is not: then
-		# the roof would block the view. With the camera indoors the roof (and
-		# its ceiling) stays, so the room feels enclosed.
-		roof.visible = not (player_inside and not camera_inside)
+		# A3: hide the roof (and ceiling) whenever the player is inside,
+		# regardless of the camera. The spring arm (margin 0.1, mask layer 1)
+		# keeps the camera out of walls; hiding the roof avoids showing the
+		# underside of the ceiling when the camera is pulled inside.
+		roof.visible = not player_inside
 		if player_inside:
 			inside = house.name
 	if inside != _inside_house:

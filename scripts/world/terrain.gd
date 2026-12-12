@@ -5,6 +5,11 @@ extends Node3D
 ## plaza and rocky slopes; a MultiMesh scatter adds grass and flowers.
 
 const SIZE := 180.0
+## Invisible perimeter walls sit just inside the mesh edge (half = 90 m),
+## well outside the playable scatter (\u00b162 m), so the player can never
+## walk off the end of the heightmap.
+const PERIMETER := 88.0
+const KILL_Y := -8.0
 ## One metre per cell: HeightMapShape3D has no cell size, so the collision grid
 ## must match the visual grid exactly or the player floats or sinks.
 const CELLS := 180
@@ -54,9 +59,15 @@ func normal_at(x: float, z: float) -> Vector3:
 
 func color_at(x: float, z: float, y: float) -> Color:
 	var p := Vector2(x, z)
-	var variation := noise.get_noise_2d(x * 2.5, z * 2.5) * 0.5 + 0.5
+	# Quantized variation (2 m patches) reads as faceted low-poly instead of
+	# one smooth plastic sheet; the second octave adds fine speckle.
+	var qx := floorf(x / 2.0) * 2.0
+	var qz := floorf(z / 2.0) * 2.0
+	var variation := noise.get_noise_2d(qx * 2.5, qz * 2.5) * 0.5 + 0.5
 	var color := Palette.GRASS.lerp(Palette.GRASS_DARK, variation)
 	color = color.lerp(Palette.GRASS_DRY, clampf(detail.get_noise_2d(x * 3.0, z * 3.0) * 0.5 + 0.25, 0.0, 0.45))
+	var speckle := detail.get_noise_2d(x * 9.0, z * 9.0) * 0.07
+	color = color.lerp(Color(color.r + speckle, color.g + speckle, color.b + speckle), 0.55)
 	var path_d := VillageLayout.path_distance(p)
 	if path_d < 2.6:
 		var blend := 1.0 - smoothstep(1.5, 2.6, path_d)
@@ -113,6 +124,8 @@ func _build_mesh() -> void:
 	material.vertex_color_use_as_albedo = true
 	material.vertex_color_is_srgb = true
 	material.roughness = 0.95
+	material.metallic = 0.0
+	material.metallic_specular = 0.18
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var instance := MeshInstance3D.new()
 	instance.name = "Ground"
@@ -141,6 +154,29 @@ func _build_mesh() -> void:
 	shape.position = Vector3(0, 0, 0)
 	body.add_child(shape)
 	add_child(body)
+	_build_perimeter(body)
+
+
+## Four invisible walls on the terrain body (layer 1, mask 0), from
+## y=-2 to y=10 m: tall enough for the northern ridge, and the corners
+## overlap so there is no diagonal gap at +/-88 m.
+func _build_perimeter(world_body: StaticBody3D) -> void:
+	var span := PERIMETER * 2.0 + 2.0
+	for side in [-1.0, 1.0]:
+		var north_south := CollisionShape3D.new()
+		var ns_box := BoxShape3D.new()
+		ns_box.size = Vector3(span, 12.0, 1.0)
+		north_south.shape = ns_box
+		north_south.position = Vector3(0, 4.0, side * PERIMETER)
+		north_south.name = "PerimeterNS"
+		world_body.add_child(north_south)
+		var east_west := CollisionShape3D.new()
+		var ew_box := BoxShape3D.new()
+		ew_box.size = Vector3(1.0, 12.0, span)
+		east_west.shape = ew_box
+		east_west.position = Vector3(side * PERIMETER, 4.0, 0)
+		east_west.name = "PerimeterEW"
+		world_body.add_child(east_west)
 
 
 func _tuft_mesh() -> ArrayMesh:

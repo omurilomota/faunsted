@@ -110,3 +110,11 @@ Datas ISO; horário America/Sao_Paulo.
 - Depois da DEC-012: gerador novo `build_farfalho_3d_anchor.py` com rig (10 ossos) + 4 clipes esqueleticos, flat shading, paleta do slice 3D. Dois erros de exportacao medidos e corrigidos (malha em osso sem skin; acoes sem fake user sumiam) — forma final no gerador, reproduzivel em 4s.
 - Integracao com fallback: `farfalho.gd` usa o ancora so com AnimationPlayer+clipes; senao volta ao modelo legado + bob/squash. Validacao: Blender 4s exit 0; GLB conferido por JSON; import 5s; smoke 40/40 em 7s (apos corrigir var duplicada `moving`); shot 10s inspecionado — criatura fora do enquadramento, leitura em jogo nao verificada (preview Blender sim).
 - Proxima acao unica: ver o ancora em jogo (capturar a criatura em close) antes de declarar a regua aprovada; depois humanoides com rig/clipes.
+
+## 2026-12-11 — Fundacao A1-A4 (prompt externo)
+- Pedido: prompt colado pede ordem A1-A4 -> B -> C/D, auditoria antes de agir, sem avancar para B sem A estavel. Tratado como: auditoria + lote A1-A4 apenas. README/DECISIONS desatualizados ignorados como fonte (DEC-012 vigente); nenhum dos dois tocado. B/C/D auditados e registrados como pendentes, sem codigo novo.
+- Hashes de controle: HEAD inicial `576679ad45409c1a0ef7346d3308d75f1e64c04d`; tag v0.5.0 presente e intacta; nenhuma tag nova criada. Sujeira pre-existente: `source_assets/blender/*.import` untracked, fora do commit.
+- Feito/verificado: A1 paredes perimetro 88 m + kill plane/respawn no ultimo ponto seguro; A2 safe_margin 0.04 jogador/moradores; A3 SpringArm margin 0.1 + near 0.08 conferido + telhado oculto sempre com jogador dentro; A4 roughness/specular 0.18 + variacao facetada do chao. SSAO tentado e removido (Mobile nao suporta, ERR-010). Erro proprio de edicao (`reginha` em village.gd) corrigido antes da validacao (ERR-011).
+- Testes: baseline import 3s/smoke 40/40 6s; final import 3s exit 0, smoke 40/40 em 6s (grep error|warning = 3 herdados ERR-007/008), shot 9s exit 0 grep 0 com plaza/house/forest inspecionadas.
+- Limites: tempo humano jogado = 0; sem playtest; travamento nao reproduzido; close do Farfalho em jogo pendente; `--perf` nao rodado.
+- Proxima acao unica: lote B na ordem do prompt (B3 HUD 1 linha ja diagnosticada, depois B1/B2) ou captura do Farfalho em close — decisao do responsavel antes de escalar arte.

@@ -55,3 +55,8 @@
   background; a biblioteca usa `bmesh` diretamente — manter essa regra.
 - **Importação Godot**: `.glb` novo sem importar trava o jogo headless;
   sempre rodar `--editor --import` após gerar assets (ver ERRORS).
+
+## Proposta B3 (pendente, nao aprovada) — HUD de necessidades
+- Causa provada em auditoria 2026-12-11: `Bus.needs_changed` sem emissor; `Needs.changed` nao chega a HUD (ver BUG-011).
+- Proposta de lote B: needs.gd emite `Bus.needs_changed` junto de cada `changed.emit()` (1 linha por ponto, ou um helper `_emit()`), sem tocar hud.gd. Ciclo de dia ja emite `Bus.phase_changed`/`time_changed` e o HUD ja escuta — a parte de relogio esta ligada; falta so a ponte das necessidades.
+- Status: proposta registrada; implementar apenas no lote B, apos A estavel.
