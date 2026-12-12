@@ -65,3 +65,9 @@ Licenca: producao propria. Frames brutos camp2d_frames/ NAO versionados (apagado
 |---|---|---|---|---|---|
 | Jogador 2D ancora | personagem | Blender 5.0.1 Cycles ortografico transparente | `player_2d.blend` regenerado por `build_player_2d.py` (15s T0=1797035181, 30 frames 320px) + `compose_player_sheets.py` (0s) | `prototype-2d/assets/sprites/player/player_idle.png` 512x384 + `player_walk.png` 768x384, celula 128, alfa 0-255 | Revisado como ancora visual: cabeca maior com tufo de cabelo, peito creme, cachecol maior, calca marrom, pernas/botas mais grossas, bracos afastados do tronco, mochila e lanterna maiores. Mesma paleta fechada, sem cor nova. Smoke 62/62, shot+motion inspecionados (crop temporario apagado). NPCs futuros devem seguir esta proporcao; nenhum NPC foi criado neste lote |
 Licenca: producao propria. Frames brutos player2d_frames/ NAO versionados (apagados apos inspecao).
+
+## Jogador — correção de membros ligados (2026-12-11)
+| Nome | Tipo | Origem | Fonte (.blend + script) | Exportado | Estado |
+|---|---|---|---|---|---|
+| Jogador 2D (correção) | personagem | Blender 5.0.1 Cycles ortografico transparente | `player_2d.blend` regenerado por `build_player_2d.py` (14s T0=1797035963, 30 frames 320px) + `compose_player_sheets.py` (0s) | `prototype-2d/assets/sprites/player/player_idle.png` 512x384 + `player_walk.png` 768x384, celula 128, alfa 0-255 | Membros ligados ao corpo: pernas nascem dentro do quadril, ombros embutidos no tronco com ombreiras, peito creme embutido, fivela e botoes, solas nas botas, mochila encostada com aba, lanterna assentada na mao/quadril. Mesma paleta fechada, mesmo contrato de sheet, `player.gd` intocado. Smoke 62/62, shot+motion inspecionados (incl. crop temporario apagado) |
+Licenca: producao propria. Frames brutos player2d_frames/ NAO versionados (apagados apos inspecao). Pendente por ordem do responsavel: arvores menos "massinha" e diagnostico do travamento ao jogar.

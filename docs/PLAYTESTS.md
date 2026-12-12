@@ -54,3 +54,7 @@
 ## 2026-12-11 — Jogador ancora (revisao por frames, nao playtest humano)
 - Tempo humano jogado: 0. Nenhuma sessao humana; evidencia visual apenas do harness (--shot/--motion com frames sequenciais inspecionados; nao e video/playback validado).
 - Frames inspecionados: sheets novas player_idle/player_walk em tamanho real, shot_01_acampamento.png, crop ampliado temporario do jogador no shot (apagado apos inspecao) e motion walk_down/f05.png. Leitura: jogador mais distinguivel (peito creme, calca marrom, botas, cabeca maior); rosto continua pequeno em tamanho de jogo, ressalva registrada para refinamento futuro.
+
+## Jogador corrigido — membros ligados (revisao por frames, nao playtest humano)
+- Tempo humano jogado: 0. Evidencia: harness --shot/--motion (frames sequenciais, nao video/playback validado).
+- Frames inspecionados: shot_01_acampamento.png, motion walk_down/f05.png, walk_up/f05.png, idle/f03.png e crop ampliado temporario (apagado). Leitura: bracos/pernas encostados no tronco, sem separacao visivel; peito creme/calca marrom/botas legiveis. Frames nao provam fluidez nem sensacao de jogo.

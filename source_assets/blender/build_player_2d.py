@@ -77,50 +77,68 @@ def build_player_2d():
     bpy.context.scene.collection.objects.link(root)
     parts = {"root": root}
 
-    # Legs + boots: pivot at the hip so walk can swing them. Wider stance,
-    # thicker legs and bigger boots so the walk reads at game size.
+    # Legs + boots: pivot at the hip so walk can swing them. The leg tops
+    # start inside the belt/torso volume so nothing floats at the waist.
     for side, label in ((-1.0, "L"), (1.0, "R")):
-        hip = Vector((side * 0.14, 0.0, 0.56))
+        hip = Vector((side * 0.13, 0.0, 0.62))
         leg = blib.add_tube("Leg" + label,
-                            [Vector((side * 0.14, 0.0, 0.54)),
-                             Vector((side * 0.15, 0.0, 0.10))],
-                            [0.095, 0.075], pants, sides=8)
+                            [Vector((side * 0.13, 0.0, 0.68)),
+                             Vector((side * 0.14, 0.0, 0.12))],
+                            [0.10, 0.078], pants, sides=8)
         set_pivot(leg, hip)
         reparent(leg, root)
         parts["leg_" + label] = leg
 
-        boot = blib.add_blob("Boot" + label, (side * 0.15, -0.06, 0.07), 0.11,
+        boot = blib.add_blob("Boot" + label, (side * 0.14, -0.05, 0.07), 0.11,
                              wood_m, subdiv=2, scale=(0.95, 1.5, 0.7))
         set_pivot(boot, hip)
         reparent(boot, root)
         parts["boot_" + label] = boot
 
-        # Arms + hands: pivot at the shoulder, held slightly away from the
-        # torso so the sleeves separate from the body in the front view.
-        shoulder = Vector((side * 0.36, 0.0, 1.16))
+        # Dark sole under the boot, parented to the boot so it follows the
+        # walk swing around the same hip pivot.
+        sole = blib.add_blob("Sole" + label, (side * 0.14, -0.06, 0.04), 0.105,
+                             coat_dark, subdiv=2, scale=(0.98, 1.55, 0.35),
+                             smooth=True)
+        set_pivot(sole, hip)
+        sole.location = Vector((0.0, 0.0, 0.0))
+        reparent(sole, boot)
+
+        # Arms + hands: pivot at the shoulder, embedded in the torso volume
+        # (shoulder cap below covers the joint) so sleeves read as attached,
+        # not floating beside the body.
+        shoulder = Vector((side * 0.28, 0.0, 1.16))
         arm = blib.add_tube("Arm" + label,
-                            [Vector((side * 0.36, 0.0, 1.14)),
-                             Vector((side * 0.44, 0.0, 0.84))],
-                            [0.085, 0.065], coat, sides=8)
+                            [Vector((side * 0.28, 0.0, 1.18)),
+                             Vector((side * 0.35, 0.0, 0.86))],
+                            [0.09, 0.068], coat, sides=8)
         set_pivot(arm, shoulder)
         reparent(arm, root)
         parts["arm_" + label] = arm
 
-        hand = blib.add_blob("Hand" + label, (side * 0.46, 0.0, 0.80), 0.08,
+        hand = blib.add_blob("Hand" + label, (side * 0.37, 0.0, 0.82), 0.075,
                              skin, subdiv=2, scale=(1.0, 1.0, 1.0), smooth=True)
         set_pivot(hand, shoulder)
         reparent(hand, root)
         parts["hand_" + label] = hand
+
+        cap = blib.add_blob("Shoulder" + label, (side * 0.29, 0.0, 1.17), 0.115,
+                            coat_dark, subdiv=2, scale=(1.0, 0.9, 0.9),
+                            smooth=True)
+        set_pivot(cap, shoulder)
+        cap.location = Vector((0.0, 0.0, 0.0))
+        reparent(cap, arm)
 
     torso = blib.add_blob("Torso", (0, 0, 0.98), 0.30, coat, subdiv=3,
                           scale=(1.02, 0.68, 1.12), noise=0.01, seed=11)
     reparent(torso, root)
     parts["torso"] = torso
 
-    # Cream shirt front: a light chest panel so the front view does not
-    # read as one dark-green mass.
-    chest = blib.add_blob("ShirtFront", (0, -0.20, 1.04), 0.20, shirt_m,
-                          subdiv=2, scale=(1.05, 0.55, 1.25), smooth=True)
+    # Cream shirt front embedded in the torso (mostly inside the coat
+    # volume, only a shallow front panel shows) so it reads as clothing,
+    # not as a separate ball stuck on the chest.
+    chest = blib.add_blob("ShirtFront", (0, -0.15, 1.03), 0.19, shirt_m,
+                          subdiv=2, scale=(1.0, 0.55, 1.2), smooth=True)
     reparent(chest, root)
     parts["shirt_front"] = chest
 
@@ -129,20 +147,38 @@ def build_player_2d():
     reparent(belt, root)
     parts["belt"] = belt
 
+    # Front detail on the coat: brass buckle and two buttons, all small and
+    # seated on the garment surface so the torso gains detail without new
+    # silhouettes or new colors (amber/dark wood from the closed palette).
+    buckle = blib.add_blob("Buckle", (0, -0.21, 0.73), 0.055, scarf_m,
+                           subdiv=2, scale=(1.3, 0.5, 0.9), smooth=True)
+    reparent(buckle, root)
+    parts["buckle"] = buckle
+    for bz in (1.12, 0.95):
+        btn = blib.add_blob("Button", (0, -0.20, bz), 0.032, wood_m,
+                            subdiv=2, scale=(1.0, 0.55, 1.0), smooth=True)
+        reparent(btn, root)
+
     scarf = blib.add_blob("Scarf", (0, 0, 1.28), 0.21, scarf_m, subdiv=2,
                           scale=(1.18, 0.95, 0.44), smooth=True)
     reparent(scarf, root)
     parts["scarf"] = scarf
 
-    # Backpack: reads from behind and in profile (direction cue). Bigger
-    # and pushed back so the up/side views keep a clear mass.
-    pack = blib.add_blob("Backpack", (0, 0.28, 1.02), 0.25, wood_light,
+    # Backpack seated against the back (its front sinks into the torso
+    # volume) with a darker flap band, so the up/side views read as a
+    # load carried on the back, not a ball floating behind it.
+    pack = blib.add_blob("Backpack", (0, 0.22, 1.02), 0.25, wood_light,
                          subdiv=2, scale=(1.05, 0.55, 1.2), noise=0.02, seed=12)
     reparent(pack, root)
     parts["backpack"] = pack
+    flap = blib.add_blob("PackFlap", (0, 0.30, 1.14), 0.20, wood_m,
+                         subdiv=2, scale=(1.1, 0.45, 0.55), smooth=True)
+    reparent(flap, root)
+    parts["pack_flap"] = flap
 
-    # Hanging lantern on the right hip (the amber dot of the old SVG).
-    lamp = blib.add_blob("Lantern", (0.42, -0.12, 0.82), 0.085, lamp_m,
+    # Lantern touching the right hand/hip area (the amber dot of the old
+    # SVG), seated against the hand instead of floating off the hip.
+    lamp = blib.add_blob("Lantern", (0.38, -0.08, 0.80), 0.085, lamp_m,
                          subdiv=2, scale=(1.0, 1.0, 1.15), smooth=True)
     reparent(lamp, root)
     parts["lantern"] = lamp

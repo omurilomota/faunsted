@@ -206,3 +206,14 @@ Ver VERSIONS.md (tag v0.5.0 no commit que encerra esta entrega).
 - Import headless exit 0 em 3s; smoke 2D exit 0 em 6s: **62/62** (mesma contagem do lote 2; nenhum check novo porque o contrato do SheetBody nao mudou); grep error|warning = 0 em import/smoke/shot/motion.
 - `--shot` exit 0 em 9s e `--motion` exit 0 em 14s (7 cenarios/89 frames): inspecionados shot_01, crop ampliado temporario do jogador (apagado apos inspecao) e motion walk_down/f05.png. Leitura no jogo: cabeca, peito creme, calca marrom e botas distinguiveis contra grama/caminho; ressalva: em tamanho de jogo o rosto continua pequeno (olhos de poucos pixels), refinamento futuro possivel sem bloquear o uso como ancora de proporcao/processo.
 - Limitacoes: tempo humano jogado = 0 (sem playtest humano); sem video/playback validado (frames sequenciais nao sao video); sem zoom fino de pose alem do inspecionado; `--perf` nao rodado; NPCs Nara/Ivo/Tala e tileset/chao continuam pendentes como lotes seguintes; save/load/audio/UI final intocados.
+
+## 2026-12-11 — Jogador: membros ligados + detalhe (feedback do responsavel)
+### Pedido
+- Responsavel: membros separados do corpo nao agradaram; pediu ligar ao corpo e mais detalhe. Ordem escolhida: jogador, arvores, travamento. Travamento ocorre ao jogar (jogo normal).
+### Implementado
+- `build_player_2d.py` (mesmo pipeline, sem pipeline paralelo): pernas com topo dentro do volume do tronco/quadril; bracos com ombro embutido no tronco; ombreiras `ShoulderL/R` parentadas no braco; peito creme embutido; fivela ambar e botoes de madeira; solas `SoleL/R` parentadas nas botas; mochila encostada com aba `PackFlap`; lanterna assentada na mao/quadril. Mesma paleta fechada de 16, mesmo contrato (celula 128, idle 4, walk 6, [down,up,side]+flip, escala 0.34, centro Y -15.9); `player.gd` intocado, fallback SVG preservado.
+- Tempos crus: Blender exit 0 em 14s (T0=1797035963, 30 RENDERED); composicao exit 0 em 0s (idle distinct 3/4, walk distinct 5/6, alfa 0-255, hashes idle 0d19eaa2/ba6e68a4/0d19eaa2/bbf9a7ba).
+### Testes (tempos crus, date +%s)
+- Import headless exit 0 em 3s; smoke exit 0 em 6s: **62/62**; grep error|warning = 0 em smoke/shot/motion.
+- `--shot` exit 0 em 9s; `--motion` exit 0 em 15s (7 cenarios/89 frames): inspecionados shot_01, walk_down/f05, walk_up/f05, idle/f03 e crop ampliado temporario do jogador em walk_down (apagado apos inspecao). Leitura: ombros/quadris sem separacao visivel do tronco em tamanho de jogo; ombreiras, peito creme, calca marrom escuros e botas/solas legiveis; mochila encostada. Rostinho segue pequeno em tamanho de jogo (ressalva herdada, nao bloqueia).
+- Limitacoes: tempo humano jogado = 0; sem video/playback validado; `--perf` nao rodado. Arvores "massinha" e travamento ao jogar seguem pendentes (proximos itens da ordem escolhida); nenhuma causa do travamento foi localizada ou afirmada ainda.
