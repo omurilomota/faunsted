@@ -3,6 +3,12 @@
 Status possíveis: ABERTO · INVESTIGANDO · CORRIGIDO · AGUARDANDO TESTE ·
 REABERTO · NÃO REPRODUZIDO · ADIADO.
 
+Este arquivo também guarda, no fim, os erros de produção registrados
+(`ERRORS_AND_WARNINGS.md`, juntado aqui em 2026-12-11) e os testes de
+jogo (`PLAYTESTS.md`, juntado aqui em 2026-12-11). Vozes separadas:
+bug = comportamento errado; erro = falha nossa em produção/teste;
+playtest = evidência humana ou automatizada, sem misturar.
+
 ## BUG-001 — Copa da árvore lia como "balões" sobre o tronco
 - Data: 2026-12-11 · Categoria: arte/modelagem · Gravidade: média
 - Ambiente: Blender 5.0.1 headless, preview Cycles.
@@ -135,3 +141,170 @@ REABERTO · NÃO REPRODUZIDO · ADIADO.
 - Observado (feedback do responsável): placas MERCEARIA/OFICINA entravam dentro das casas; a forja não era achável.
 - Correção: placas reposicionadas no jardim da frente (`shop.to_global(Vector3(2.2,0,5.6))`, `workshop.to_global(Vector3(-2.2,0,6.3))`), olhando para a praça; nova forja externa `_make_outdoor_forge(workshop)` do lado de fora da oficina (pedra, coifa, chaminé, brasa emissiva, `OmniLight3D`, bigorna, troncos, colisor).
 - Regressão: smoke com checks de forja/placa fora da parede frontal; `shot_workshop.png` inspecionada mostrando a placa OFICINA e a estrutura de pedra com chaminé e brasa ao lado da oficina. Status: **CORRIGIDO no código** (sem playtest humano).
+
+## Erros e avisos de produção
+
+### De `ERRORS_AND_WARNINGS.md`
+Nunca apagar entradas após corrigir; atualizar o status.
+
+## ERR-007 — Lambda capture freed durante o smoke da cena autoral
+- Data: 2026-12-11 · Ferramenta: Godot 4.7.2 (`--headless -- --smoke`)
+- Mensagem: `ERROR: Lambda capture at index 0 was freed. Passed "null" instead.`
+  (2 ocorrências, entre "crise muda o clima" e "recuperação reabre o comércio").
+- Avaliação: não bloqueante — o smoke seguiu e passou 40/40. Suspeita inicial:
+  callable/lambda de tween ou sinal capturando nó liberado durante a troca
+  de estado do evento da vila; causa não confirmada (não afirmar sem reproduzir).
+- Status: ABERTO (investigar se reaparecer; monitorar em sessões futuras).
+
+## ERR-008 — ObjectDB instances leaked at exit (smoke e --shot)
+- Data: 2026-12-11 · Ferramenta: Godot 4.7.2
+- Mensagens: `WARNING: 8 ObjectDB instances were leaked at exit` (smoke, v0.5 — subiu de 6) e
+  `WARNING: 2 ObjectDB instances were leaked at exit` (--shot).
+- Avaliação: execuções terminam com exit 0 e resultados válidos; vazamento
+  provável ligado ao encerramento via `quit()`/modo headless. Não registrado
+  como sucesso limpo. Contagem no smoke da v0.5: 8 instâncias (antes 6).
+- Status: ABERTO (monitorar; correlato a ERR-005).
+
+## ERR-001 — IndentationError no `blib.py` após edição
+- Data: 2026-12-11 · Ferramenta: Blender 5.0.1 (python embutido)
+- Ação: editar `blib.py` (energia das luzes do preview).
+- Mensagem: `IndentationError: unexpected indent` (linha 239).
+- Causa: mistura de tab/espaços introduzida pela substituição.
+- Correção: reescrever o trecho com indentação consistente; validar com
+  `python -c "import ast; ast.parse(...)"` antes de rodar o Blender.
+- Verificação: rebuild completo OK. Status: CORRIGIDO.
+
+## ERR-002 — Parse errors de inferência em `asset_library.gd`
+- Data: 2026-12-11 · Ferramenta: Godot 4.7.2 headless/editor
+- Mensagens: `Cannot infer the type of "material"/"probe"/"mesh" variable...`
+  (linhas 36 e adjacentes), propagando "Failed to compile depended scripts"
+  para `farfalho.gd`, `village.gd` e `main.gd`.
+- Causa: GDScript 4.7 não infere tipos vindos de retornos sem tipo de API de
+  engine (`surface_get_material`, `instantiate` em PackedScene, `mesh`).
+- Correção: tipos explícitos — `var material: Material`, `var probe: Node`,
+  `var mesh: Mesh`; nos chamadores, tipos declarados (`var node: Node3D`,
+  `var visual: Node3D` onde necessário).
+- Verificação: smoke 40/40 sem SCRIPT ERROR. Status: CORRIGIDO.
+
+## ERR-003 — `AssetLibrary not declared in the current scope` (primeira execução)
+- Data: 2026-12-11 · Ferramenta: Godot 4.7.2 `--headless`
+- Mensagem: `Identifier "AssetLibrary" not declared` em `village.gd` e
+  `farfalho.gd`, com cascata de erros de inferência nos chamadores.
+- Causa: script novo com `class_name` ainda não registrado no cache global
+  (`.godot/global_script_class_cache`) e `.glb` ainda não importados.
+- Correção: rodar `godot --headless --editor --path . --import --quit` uma
+  vez após adicionar assets/classes novas (gera `.godot` e `.import`).
+- Verificação: import exit=0; smoke subsequente 40/40. Status: CORRIGIDO
+  (procedimento obrigatório documentado em ASSET_REGISTER).
+
+## ERR-004 — f-string de debug com `%s` em placa lateral do machado
+- Data: 2026-12-11 · Ferramenta: Blender 5.0.1
+- Observado: `"Cheek%s" % side` com `side` float gerava nome com representação
+  longa em um dos lados (cosmético, sem impacto funcional).
+- Status: ACEITO (não corrigido; sem efeito no jogo). Registrar para não
+  repetir: formatar índices como inteiros nomeados (`"L"/"R"`).
+
+## ERR-005 — Avisos de encerramento do Godot headless (pré-existentes)
+- Data: sessões anteriores e 2026-12-11 · Ferramenta: Godot 4.7.2
+- Mensagens: `BUG: Unreferenced static string...`, `A Thread object is being
+  destroyed...`, vazamentos de RID de NavMesh no exit.
+- Avaliação: ocorrem também sem nossas mudanças (ex.: execução do smoke
+  anterior); não bloqueiam testes. Status: ABERTO (monitorar; provável
+  comportamento do engine ao sair via `quit()` em headless).
+
+## ERR-006 — Aviso de outro `project.godot` detectado
+- Data: sessões anteriores · Mensagem: Godot detecta `prototype-2d/` como
+  outro projeto dentro da raiz.
+- Avaliação: esperado e inofensivo; o protótipo 2D é preservado isolado.
+  Status: ACEITO.
+
+## ERR-009 — SyntaxError na tenda e arte fraca em 2 rodadas do lote 2 (corrigidos)
+- Data: 2026-12-11 · Onde: `source_assets/blender/build_camp_2d.py` (lote 2).
+- Erro 1: `SyntaxError: '(' was never closed` (Blender exit 1 em 1s, 0 renders) apos edicao das laminas da tenda remover um `)`; corrigido adicionando o parenteses faltante e reexecutado com exit 0 (6 renders em 7s).
+- Erro 2 (qualidade): laminas de caixa inclinadas da tenda nao liam como tenda em 2 rodadas inspecionadas; substituidas por prisma triangular proprio (+frente escura e porta), leituravel no frame e no shot. Chama palida nas descricoes automaticas das rodadas 1-2: refeita como gotas empilhadas saturadas (#D95F26/#F2B761/#FFD98A) e confirmada por amostragem de pixels (laranja 184,88,32 presente). Status: CORRIGIDO, com ressalva menor (patch claro no flanco da tenda).
+
+## ERR-010 — SSAO nao suportado no renderer Mobile (A4)
+- Data: 2026-12-11 · Ferramenta: Godot 4.7.2 (`--headless -- --smoke`)
+- Mensagem: `WARNING: Screen-space ambient occlusion (SSAO) is only available when using the Forward+ or Compatibility renderers.`
+- Acao: `ssao_enabled` ligado na 1a rodada (smoke 40/40, grep error|warning = 4) e removido; rodada final grep = 3 (so herdados). Correcao A4 valida mantida: roughness 0.95, metallic_specular 0.18, variacao facetada; tonemap ACES ja ativo.
+- Status: CORRIGIDO (SSAO removido; nao reativar sem trocar o renderer).
+
+## ERR-011 — Texto `reginha` inserido por engano em village.gd (corrigido)
+- Data: 2026-12-11 · Onde: `scripts/world/village.gd` (_process, cutaway A3)
+- Observado: substituicao de texto inseriu a palavra `reginha` no lugar da correcao do telhado; detectado por leitura do diff antes de rodar o motor.
+- Correcao: substituida pela correcao final (`roof.visible = not player_inside` com comentario A3); validacao seguinte verde.
+- Status: CORRIGIDO antes de qualquer teste (nenhum erro de engine gerado por este item).
+
+## ERR-012 — Parse error `tholder` em character_rig.gd (lote DEC-013, corrigido)
+- Data: 2026-12-11 · Ferramenta: Godot 4.7.2 (`--headless --editor --import --quit`)
+- Mensagem: `SCRIPT ERROR: Parse Error: Identifier "tholder" not declared` em character_rig.gd, com cascata Nonexistent function set_motion em player e Failed to load main.gd (smoke 17/18, exit 1).
+- Causa: erro de digitacao na nova funcao set_tool (`tholder.add_child(tool)` em vez de holder).
+- Correcao: corrigido para `holder`; reimport exit 0 e smoke **52/52** exit 0 com 0 SCRIPT ERROR.
+- Status: CORRIGIDO.
+
+## Testes de jogo (playtests e revisões por frames)
+
+### De `PLAYTESTS.md`
+> Até 2026-12-11, as verificações foram automatizadas (headless) e por
+> inspeção visual de capturas — **não** houve playtest com jogadores humanos.
+> Não confundir os dois tipos de evidência.
+
+## 2026-12-11 — Smoke automatizado pós-integração Blender
+- Versão: `prototype-3d` (pós-integração, pré-commit desta sessão).
+- Cenário: suíte headless `tests3d/smoke.gd` via `--smoke`.
+- Resultado: **40/40, 0 falhas**, exit 0, sem SCRIPT ERROR.
+- Problemas encontrados durante o processo: BUG-005 (nó do telhado),
+  BUG-006/ERR-002/ERR-003 (import/tipagem) — todos corrigidos e re-testados.
+
+## 2026-12-11 — Inspeção visual por capturas automatizadas
+- Método: `--shot` (renderer Mobile) gerou 7 imagens; inspeção de
+  `shot_house.png`, `shot_forest.png`, `shot_creature.png`.
+- Observado: interior da cabana funciona (cutaway esconde o telhado com a
+  câmera fora e o jogador dentro); floresta usa as árvores Blender com
+  sub-bosque; criatura Blender presente no mundo com HUD de estado.
+- Limitação: inspeção de imagens, não jogo contínuo — animações, colisões de
+  coleta e sensação de movimento precisam de playtest humano/manual.
+
+## Sessões anteriores (registradas no histórico)
+- Renderer comparado por medição: Mobile 596,6 FPS/519 draw calls vs
+  Compatibility 268,1 FPS/2.229 (RTX 4060, 1280×720, vsync off).
+- Protótipo 2D: suíte própria 45/45.
+
+## Próximos playtests (planejados)
+- Manual: coletar madeira/bagas/pedra sobre os nós Blender; entrar/sair da
+  cabana (cutaway nos dois modos de câmera); domesticar o Farfalho com o
+  modelo novo; performance com a floresta cheia em máquina modesta.
+- Com jogadores: primeira sessão (chegar, explorar, voltar para casa) e
+  sessão longa de rotina (coleta→fabricação→cozinha→descanso).
+
+## 2026-12-11 — Impressão do agente: piloto 2D Farfalho (NÃO playtest humano)
+- Método: smoke 2D headless 50/50 + inspeção de frames Blender e de shot_01/02/03.
+- Observado: Farfalho renderizado legível (frente/perfil/cansado/feliz), integrado no Bosque e trabalhando na bancada.
+- Limitação: tempo humano jogado = 0; vídeo NÃO gravado (sem ferramenta de captura configurada); não é playtest de 20–30 min nem valida ritmo/sensação.
+
+## 2026-12-11 — Inspecao em movimento via --motion (impressao do agente, nao playtest humano)
+- Harness novo captura sequencias do Farfalho andando nas 4 direcoes, idle, happy e tired; inspecionados frames soltos em tamanho real.
+- Observado: trocas de direcao/clip coerentes com o log `[motion]`; criatura pequena na tela (1280x720) — leitura fina da pose exige zoom de frame, nao foi feita nesta passada.
+- Limitacoes: tempo humano jogado continua 0; sem video; nao valida ritmo/sensacao de jogador.
+
+## 2026-12-11 — Impressao do agente: Fase 2 lote 1 jogador+vegetacao (NAO playtest humano)
+- Metodo: smoke 2D 57/57 + inspecao de shot_02_bosque e frames --motion walk_down/walk_right em tamanho real.
+- Observado: jogador renderizado andando (SheetBody walk_side/walk_down) junto ao Farfalho; arvores, rochas, arbusto, samambaias e cogumelos renderizados legiveis no Bosque; prompts de coleta seguem funcionando (smoke).
+- Limitacoes: tempo humano jogado = 0; frames inspecionados, nao video assistido; sem zoom fino de pose; ritmo/sensacao nao validados.
+
+## 2026-12-11 — Fase 2 lote 2 (revisao por frames, nao playtest humano)
+- Tempo humano jogado: 0. Nenhuma sessao humana de jogo; evidencia visual apenas do harness (--shot/--motion com frames sequenciais inspecionados; nao e video/playback validado).
+- Frames inspecionados no lote 2: shot_01_acampamento.png, shot_04_construir.png, crop ampliado temporario do acampamento (apagado apos inspecao), motion walk_down/f05.png. Leitura: tenda triangular legivel, chama laranja em escala correta sobre a fogueira, bancada/ninho legiveis; patch claro no flanco da tenda e ponto de refinamento futuro.
+
+## 2026-12-11 — Jogador ancora (revisao por frames, nao playtest humano)
+- Tempo humano jogado: 0. Nenhuma sessao humana; evidencia visual apenas do harness (--shot/--motion com frames sequenciais inspecionados; nao e video/playback validado).
+- Frames inspecionados: sheets novas player_idle/player_walk em tamanho real, shot_01_acampamento.png, crop ampliado temporario do jogador no shot (apagado apos inspecao) e motion walk_down/f05.png. Leitura: jogador mais distinguivel (peito creme, calca marrom, botas, cabeca maior); rosto continua pequeno em tamanho de jogo, ressalva registrada para refinamento futuro.
+
+## Jogador corrigido — membros ligados (revisao por frames, nao playtest humano)
+- Tempo humano jogado: 0. Evidencia: harness --shot/--motion (frames sequenciais, nao video/playback validado).
+- Frames inspecionados: shot_01_acampamento.png, motion walk_down/f05.png, walk_up/f05.png, idle/f03.png e crop ampliado temporario (apagado). Leitura: bracos/pernas encostados no tronco, sem separacao visivel; peito creme/calca marrom/botas legiveis. Frames nao provam fluidez nem sensacao de jogo.
+
+## Farfalho-ancora 3D (revisao por frames/preview, nao playtest humano)
+- Tempo humano jogado: 0. Evidencia: preview Blender do ancora (frente: nucleo emissivo, olhos com glint, bochechas, pes, orelhas) + shot 3D do jogo (criatura fora do enquadramento; jogador/paisagem/prompt legiveis).
+- Nao verificado: clipes em movimento no jogo (walk/interact/tired), escala percebida em close, quao bem o flat shading le na cena real. Frames nao sao video nem playtest.
+

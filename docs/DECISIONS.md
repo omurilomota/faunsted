@@ -1,4 +1,9 @@
-# DECISIONS — Registro de decisões
+# DECISIONS — Decisões aprovadas
+
+Propostas da IA que ainda não foram aprovadas ficam em
+`AGENT_ANALYSIS_AND_PROPOSALS.md` (abaixo, juntado aqui em 2026-12-11
+como apêndice de propostas). Nada neste arquivo é decisão sem a data e
+a origem do responsável.
 
 Formato: ID · Data · Contexto · Decisão · Origem · Alternativas ·
 Justificativa · Consequências · Status.
@@ -151,3 +156,254 @@ Justificativa · Consequências · Status.
 - Contexto: feedback literal do responsável: "O jogo está péssimo ainda, não tem um tutorial, a HUD com fundo preto que não combina com o jogo, as placas entram dentro das casas tipo oficina, mercearia. Tem uma forja que nunca achei, o machado está equipado de lado no personagem."
 - Decisão: HUD em painéis creme/pergaminho na paleta da vila (texto escuro legível, borda de madeira); tutorial "COMO JOGAR" visível na abertura do jogo normal e reabrível com H, com controles e onde fica cada lugar; placas MERCEARIA/OFICINA no jardim da frente, olhando para a praça, nunca dentro da parede; forja externa do lado de fora da oficina, com chaminé, brasa e luz, sinalizada no tutorial; `ToolHolder` girado 90° em X em todo `set_tool`, com o cabo +Y apontando para frente em vez de para o cotovelo.
 - Origem: responsável (feedback direto nesta conversa). Status: **aprovada; implementada e validada por import exit 0, smoke 62/62 e shots `shot_workshop`/`shot_help`/`shot_plaza`/`shot_forest` inspecionadas; sem playtest humano**. Sem tag nova (lote pontual parcial).
+
+## Apêndice — Propostas da IA (não aprovadas)
+
+### De `AGENT_ANALYSIS_AND_PROPOSALS.md`
+> Somente análises/propostas da IA. Nada aqui é decisão aprovada pelo
+> responsável até constar em `DECISIONS.md` como aprovada.
+
+## Auditoria 2026-12-11 (resumo)
+
+- O vertical slice 3D está funcional (smoke 40/40), mas **toda** a arte do
+  mundo era procedural por primitivas em `model_kit.gd` — correto como
+  blockout, insuficiente como identidade final.
+- O renderer Mobile (Vulkan) mediu muito melhor que Compatibility na máquina
+  de desenvolvimento (596,6 vs 268,1 FPS), com draw calls ~4x menores.
+- Personagens/NPCs ainda são blockout procedurais animados por código
+  (bob/escala), sem rig nem clips esqueléticos. É o maior déficit visual
+  restante depois desta entrega.
+
+## Propostas (pendentes de aprovação)
+
+1. **Pipeline Blender permanente** — IMPLEMENTADA nesta sessão como
+   experimento validado: `source_assets/blender/blib.py` (helpers bmesh sem
+   operadores dependentes de contexto) + scripts `build_nature.py`,
+   `build_character.py`, `build_house.py`, previews Cycles CPU. Recomendo
+   torná-la o caminho padrão para novos assets.
+2. **LOD real para árvores** — a árvore temperada atual tem ~20 massas de
+   copa + ~160 cartões de folha num único mesh (~86 KB glb). Antes de
+   multiplicar árvores únicas no mundo aberto, gerar LOD1/LOD2 (menos
+   cartões, copa fundida) e usar visibility range já existente.
+3. **Personagem do jogador e NPCs em Blender com rig** — próximo maior ganho
+   visual. Começar pelo jogador (idle/walk/run/attack/collect) e reaproveitar
+   o rig nos NPCs com variações de paleta/proporção.
+4. **Texturas procedurais via Material Maker/Blender** — casca, pedra e
+   madeira com mapas de rugosidade/normal baked dariam mais profundidade que
+   cor sólida sem custo de modelagem alto.
+5. **Mundo aberto por regiões** — propor: `World` dividido em cenas de região
+   carregadas sob demanda (ResourceLoader async), fronteiras com colisões
+   temporárias, persistência por região (inventário de nós coletados), e
+   geração procedural apenas para vegetação/rochas dispersas (MultiMesh),
+   mantendo vilas/POIs artesanais. Validar com 2 regiões conectadas antes de
+   escalar (Fase E do prompt).
+6. **Áudio** — substituir síntese runtime por produção própria gravada/
+   sintetizada offline (Audacity/LMMS), organizada em buses
+   Master/Music/Ambience/SFX/UI/Creature; começar por ambiência de floresta,
+   passos por superfície e tema principal calmo. Registrar tudo em
+   `AUDIO_REGISTER.md`.
+7. **UI com identidade** — trocar painéis escuros genéricos por linguagem
+   "caderno de campo" (papel, tinta, ícones desenhados), mantendo HUD mínimo.
+
+## Riscos identificados
+
+- **Escala de assets únicos**: cada árvore/casa Blender é única; sem LOD e
+  sem biblioteca de variações, um mundo grande vira pesado e repetitivo.
+- **Consistência de estilo** entre assets procedurais antigos (NPCs,
+  mercearia, oficina) e os novos do Blender — transição gradual necessária.
+- **Headless e operadores**: `bpy.ops` dependentes de contexto quebram em
+  background; a biblioteca usa `bmesh` diretamente — manter essa regra.
+- **Importação Godot**: `.glb` novo sem importar trava o jogo headless;
+  sempre rodar `--editor --import` após gerar assets (ver ERRORS).
+
+## Proposta B3 (pendente, nao aprovada) — HUD de necessidades
+- Causa provada em auditoria 2026-12-11: `Bus.needs_changed` sem emissor; `Needs.changed` nao chega a HUD (ver BUG-011).
+- Proposta de lote B: needs.gd emite `Bus.needs_changed` junto de cada `changed.emit()` (1 linha por ponto, ou um helper `_emit()`), sem tocar hud.gd. Ciclo de dia ja emite `Bus.phase_changed`/`time_changed` e o HUD ja escuta — a parte de relogio esta ligada; falta so a ponte das necessidades.
+- Status: proposta registrada; implementar apenas no lote B, apos A estavel.
+
+### De `PRODUCT_OWNER_INPUT.md`
+> Este arquivo registra **somente** o que o responsável pediu/decidiu. Não contém
+> opiniões da IA (essas ficam em `AGENT_ANALYSIS_AND_PROPOSALS.md`).
+
+## 2026-12-11 — Master Development Prompt (FAUNSTEAD)
+
+Formulação original resumida fielmente; o texto completo foi entregue pelo
+responsável nesta sessão ("FAUNSTEAD — MASTER DEVELOPMENT PROMPT").
+
+- **Filosofia:** "SONHAR É DE GRAÇA. NÃO TENHA MEDO DE PENSAR GRANDE." Visão
+  grande, execução incremental. Nunca descartar ideias; registrá-las para
+  etapas futuras. Não implementar tudo de uma vez.
+- **Identidade:** RPG de vida aberto, pós-apocalíptico em recuperação. O jogador
+  constrói uma vida (propriedade, criaturas, comunidade), não é um escolhido
+  nem precisa ser guerreiro. Múltiplos estilos de jogo devem coexistir.
+- **Mundo grande e explorável:** mapa muito maior que a vila atual, regiões
+  interconectadas (florestas, campos, montanhas, lagos, pântanos, ruínas,
+  áreas urbanas recuperadas...), cada bioma com vegetação, recursos, clima,
+  criaturas e pontos de interesse próprios. Descoberta gradual: o mapa revela
+  aos poucos. Tecnologias a avaliar: regiões/chunks/streaming, persistência,
+  geração procedural controlada + lugares artesanais autorais.
+- **Direção visual (prioridade elevada):** o blockout atual é provisório e não
+  pode virar identidade final. **Usar Blender de verdade** (modelagem, UV,
+  materiais, rigging, animação, baking, LOD, exportação glTF). Produzir
+  `.blend` fonte + `.glb`. Árvores não podem parecer "esferas sobre cilindros";
+  casas não podem parecer "caixas com telhados"; ferramentas não podem ser
+  blocos improvisados. Criar uma **Art Bible** (proporções, paleta, materiais,
+  iluminação, vegetação, arquitetura, criaturas, UI). Estilo 3D estilizado,
+  não fotorrealista, sem exigir hardware poderoso.
+- **Primeiro conjunto obrigatório de assets Blender:** uma árvore, uma rocha,
+  uma casa, uma ferramenta, uma criatura, um elemento de vegetação — com
+  fontes editáveis e exportações testadas na Godot (importação, materiais,
+  colisões, escala, LOD, animação).
+- **Gameplay:** rotina pessoal (fome, sede, energia, fadiga, sono) sem ser
+  survival punitivo; progressão por uso com efeitos perceptíveis.
+- **Ferramentas/coleta/fabricação:** machado (animação, som, partículas,
+  feedback, tronco/toco restante), picareta, enxada, martelo; Ivo como papel
+  na evolução de ferramentas. Cada receita com utilidade clara.
+- **Criaturas como identidade central:** espécies por região/horário/clima,
+  domesticação por confiança/alimentação/observação, personalidades
+  individuais, utilidades coerentes por espécie, vínculo emocional. Farfalho:
+  especialidade em matéria orgânica/musgo/fertilizante; composteira futura.
+- **Propriedade/casa/construção:** casa evolutiva com módulos 3D do Blender,
+  posicionamento visual de estruturas.
+- **Agricultura:** preparar solo, plantar, regar, colher, cozinhar, fertilizar.
+- **Vilas/NPCs/economia:** comunidades com identidade própria (moradores,
+  ocupações, rotinas, estoques, necessidades, problemas); outras vilas além da
+  inicial; cooperação sem obrigar governo/conquista.
+- **Mundo pós-apocalíptico dinâmico:** eventos reais (escassez, migração,
+  tempestades, fechamentos...) usando o sistema de eventos existente como
+  fundação; comunidade pode ficar tranquila, entrar em crise e se recuperar.
+- **Áudio/música obrigatórios:** trilha original própria, música dinâmica por
+  contexto, SFX completos (passos, ferramentas, ambiente, criaturas, vila),
+  buses separados (Master/Music/Ambience/SFX/UI/Dialogue/Creature), registro
+  de origem/licença de cada asset. Sem música comercial protegida.
+- **UI/UX:** identidade visual própria, sem dashboards genéricos nem dezenas
+  de barras; inventário, ferramentas, relógio, mapa, diário de exploração,
+  configurações de áudio/vídeo.
+- **Técnica:** Godot 4 + GDScript (não trocar engine). Mundo aberto escalável:
+  chunk streaming, LOD, instancing, simulação simplificada à distância;
+  configurações gráficas Baixo/Médio/Alto/Personalizado; medir desempenho,
+  nunca declarar leveza sem medição.
+- **Documentação permanente obrigatória:** manter `PRODUCT_OWNER_INPUT`,
+  `AGENT_ANALYSIS_AND_PROPOSALS`, `DECISIONS`, `BUGS`, `ERRORS_AND_WARNINGS`,
+  `IMPLEMENTATION_LOG`, `ROADMAP`, `PLAYTESTS`, `ASSET_REGISTER`,
+  `AUDIO_REGISTER`, `SESSION_LOG`. Separar voz do responsável da voz da IA.
+  Nunca declarar funcionalidade não testada; registrar bugs/erros mesmo após
+  correção; refletir o estado verdadeiro do projeto.
+- **Primeira entrega desta missão:** auditoria completa + relatório de 12
+  itens (estado real, qualidade visual, problemas gráficos, sistemas
+  existentes/incompletos, pipeline Blender, arquitetura de mundo aberto,
+  proposta de áudio/música, riscos, plano de evolução, primeiros assets,
+  primeira região) **seguida** da primeira evolução concreta da pipeline
+  artística integrada na Godot, com evidências visuais. Não encerrar só com
+  plano.
+- **Regras:** não apagar funcionalidades sem justificativa; não destruir
+  histórico; não copiar assets protegidos; não usar soluções temporárias como
+  definitivas; autonomia para refatorar/produzir assets sem pedir autorização
+  a cada decisão técnica pequena.
+
+## Pedidos anteriores (sessões anteriores)
+
+- Primeira pessoa e terceira pessoa jogáveis ("Poderia ter primeira pessoa e
+  terceira pessoa do jeito que está hoje") — implementado (tecla `V`).
+- Push autorizado ao final de cada entrega ("pode dar push toda vez que
+  terminar").
+
+### De `AUDIT_2026-12-11.md`
+> Auditoria pedida no Master Development Prompt (item 22). Evidências:
+> `tests3d/smoke.gd` (headless), capturas `tests3d/shot_*.png`, previews
+> Cycles em `source_assets/blender/preview_*.png`, medição de renderer das
+> sessões anteriores.
+
+## 1. Estado verdadeiro do projeto
+Vertical slice 3D jogável e estável na branch `prototype-3d`: vila com praça,
+mercearia, oficina, fazenda e floresta; casa do jogador mobiliada; relógio e
+ciclo dia/noite; necessidades; 3 NPCs com rotina; Farfalho domesticável;
+evento dinâmico CALM/TENSION/CRISIS/RECOVERY; coleta, inventário, comércio e
+mochila; progressão por uso; HUD; áudio procedural. Protótipo 2D preservado
+em `prototype-2d/` (teste 45/45). Teste automatizado 3D: **40/40** (suíte
+`--smoke`, reexecutada nesta sessão após a integração, exit 0, sem SCRIPT ERROR).
+
+## 2. Qualidade visual atual
+Blockout funcional e legível (silhuetas claras, paleta consistente), mas
+claramente provisório: superfícies lisas sem textura, geometria de
+primitivas, personagens sem rosto/rig. Nesta sessão, o primeiro salto real:
+árvores/rochas/arbustos/samambaias Blender no mundo, cabana com telhas e
+varanda, Farfalho modelado e machado com fio de corte (ver capturas "depois").
+
+## 3. Problemas gráficos e artísticos
+- Personagens (jogador/NPCs) procedurais: sem expressões, mãos ou roupas;
+  animação por bob/escala, não esquelética.
+- Prédios secundários (mercearia, oficina, casas simples) ainda de primitivas.
+- Sem mapas de textura (cor sólida em tudo); sem variação de cor por
+  instância nas árvores (mesma copa repetida, variando escala/rotação).
+- Vegetação de chão (grama MultiMesh) continua procedural simples.
+
+## 4. Sistemas existentes
+Mundo/terreno com heightmap e colisão; jogador 1ª/3ª pessoa; ciclo dia/noite
+e clima visual; necessidades; inventário/comércio; coleta por nós de
+recurso; NPCs com agenda/waypoints/diálogo; criatura com FSM de confiança;
+evento de vila (CALM→CRISIS→RECOVERY) com barricada e efeitos; progressão por
+uso; relacionamentos; HUD/diálogo/inventário/pausa; áudio sintetizado;
+cutaway de interiores; testes headless e capturas automatizadas.
+
+## 5. Sistemas incompletos ou ausentes
+Construção/reforma da casa; agricultura completa (plantar/regar/colher/
+cozinhar); ferramentas equipáveis com uso real (machado é prop por ora);
+mapa/mundo aberto por regiões e persistência; múltiplas comunidades;
+diário de exploração; configurações de áudio/vídeo; música original;
+variantes de criaturas; salvamento/carregamento de mundo persistente.
+
+## 6. Necessidades da pipeline Blender
+Validado nesta sessão: modelagem bmesh headless, UV smart project, materiais
+Principled, textura procedural (numpy), folhas em cartões, export glTF
+(apply + Y-up), previews Cycles CPU. Falta: rigging/animações esqueléticas,
+baking de textura, LODs exportados, biblioteca de variações (pinheiro,
+carvalho vermelho, pedras), e rotina de importação documentada
+(`--editor --import` — ver ASSET_REGISTER).
+
+## 7. Proposta de arquitetura para mundo aberto
+Regiões como cenas carregadas sob demanda (async) com fronteiras livres,
+persistência por região (nós coletados, construções), detalhes procedurais
+somente para dispersão natural (MultiMesh/visible ranges já usados), POIs e
+vilas artesanais. Validar com 2 regiões conectadas (Fase E) antes de escalar.
+Simulação simplificada para NPCs/criaturas distantes (snapshots de rotina).
+
+## 8. Proposta de áudio e música
+Produção offline original (Audacity/LMMS); buses Master/Music/Ambience/SFX/
+UI/Dialogue/Creature; camadas musicais por contexto (vila, floresta, noite,
+crise/recuperação, descoberta); SFX por superfície/ferramenta/criatura.
+Registro obrigatório em `AUDIO_REGISTER.md` (hoje: tudo sintetizado em
+runtime, sem arquivos—ver tabela).
+
+## 9. Principais riscos
+Custo de assets únicos sem LOD em mundo grande; inconsistência de estilo na
+transição procedural→Blender; rig/animação de personagens (maior déficit);
+headless/importação (assets novos quebram execução sem `--import`);
+desempenho em hardware modesto (Mobile mitiga, mas exige medição contínua).
+
+## 10. Plano de evolução
+Fase A (auditoria) ✓ → B (visão/Art Bible/docs) ✓ parcial → C (pipeline
+Blender + 6 assets) ✓ nesta sessão → D (vertical slice de qualidade:
+personagens rigados, prédios restantes, textura nos materiais) → E (2
+regiões + persistência + mapa) → F (conteúdo: biomas, comunidades, espécies).
+
+## 11. Primeiros assets produzidos (esta entrega)
+Árvore temperada, rocha, cabana (casa), machado, Farfalho (criatura),
+samambaia (+ arbusto). Todos com `.blend`, `.glb`, preview e integração
+funcional (colisões, cutaway, FSM da criatura, coleta sobre os nós).
+Ver `ASSET_REGISTER.md` e `IMPLEMENTATION_LOG.md`.
+
+## 12. Primeira região a receber qualidade próxima da final
+A propriedade do jogador + floresta adjacente (já recebeu cabana, machado,
+Farfalho e vegetação nova). É o coração emocional do primeiro dia de jogo e
+serve de referência de escala/estilo para as demais regiões.
+
+## Evidências ("depois" vs blockout)
+- `tests3d/shot_house.png` — interior da cabana Blender com móveis/cutaway.
+- `tests3d/shot_forest.png` — floresta com árvores Blender e sub-bosque.
+- `tests3d/shot_creature.png` — Farfalho Blender no mundo.
+- `source_assets/blender/preview_*.png` — cada asset isolado (Cycles).
+Diferença central: silhuetas modeladas (copa com cartões de folha, telhas,
+perfil de machado, criatura com orelhas-núcleo-fissuras) substituindo
+esferas/cilindros/caixas, mantendo os mesmos sistemas, colisões e testes.
+

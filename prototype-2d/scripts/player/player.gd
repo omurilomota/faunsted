@@ -9,7 +9,7 @@ const SPEED := 168.0
 const TEX_DOWN := preload("res://assets/sprites/player_down.svg")
 const TEX_UP := preload("res://assets/sprites/player_up.svg")
 const TEX_SIDE := preload("res://assets/sprites/player_side.svg")
-## Blender-rendered sheets (Fase 2, docs/PIPELINE_2D.md). Rows are
+## Blender-rendered sheets (Fase 2, docs/ART_DIRECTION.md). Rows are
 ## [down, up, side]; the engine flips the profile row for the 4th direction.
 ## When a sheet is missing the player falls back to the legacy SVG above.
 const IDLE_SHEET := preload("res://assets/sprites/player/player_idle.png")

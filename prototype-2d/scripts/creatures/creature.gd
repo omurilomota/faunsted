@@ -109,7 +109,7 @@ func _ready() -> void:
 	_set_state(State.IDLE)
 
 
-## Builds the Blender-rendered sheet sprite (docs/PIPELINE_2D.md) when the
+## Builds the Blender-rendered sheet sprite (docs/ART_DIRECTION.md) when the
 ## species carries all four sheets. Leaves the legacy SVG visuals untouched
 ## (only hidden) so a species without sheets behaves exactly as before.
 func _setup_sheet_sprite() -> void:

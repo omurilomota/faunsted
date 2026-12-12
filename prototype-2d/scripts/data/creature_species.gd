@@ -9,7 +9,7 @@ extends Resource
 @export var body_texture: Texture2D
 @export var eyes_open_texture: Texture2D
 @export var eyes_closed_texture: Texture2D
-## Optional Blender-rendered sprite sheets (2D pilot, docs/PIPELINE_2D.md).
+## Optional Blender-rendered sprite sheets (2D pilot, docs/ART_DIRECTION.md).
 ## Rows are [down, up, side]; the engine flips the profile row for the 4th
 ## direction. When any sheet is missing the creature falls back to the
 ## legacy textures above, so species data never breaks the scene.

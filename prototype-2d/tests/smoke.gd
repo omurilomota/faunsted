@@ -82,7 +82,7 @@ func _run_loop() -> void:
 	_check(creature.personality != null, "personalidade sorteada ('%s')" % (creature.personality.display_name if creature.personality else "—"))
 	_check(creature.trust >= creature.trust_required, "vínculo completo")
 
-	# --- Blender sprite pilot (docs/PIPELINE_2D.md) -------------------------
+	# --- Blender sprite pilot (docs/ART_DIRECTION.md) -------------------------
 	var sprite: AnimatedSprite2D = creature.get_node_or_null("Body") as AnimatedSprite2D
 	_check(sprite != null, "Farfalho usa AnimatedSprite2D das sheets Blender")
 	if sprite != null:

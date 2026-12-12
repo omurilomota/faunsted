@@ -1,4 +1,7 @@
-# VERSIONS — Mapa de versões do FAUNSTEAD
+# VERSIONS — Versões e tags
+
+Regra: tag só no commit que encerra uma grande entrega testada de ponta
+a ponta. Correção pequena vira commit normal, sem versão nova.
 
 Cada grande atualização entregue de verdade ganha uma versão explícita
 (`vMAJOR.MINOR.PATCH`) com tag git anotada no commit correspondente e uma
