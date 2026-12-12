@@ -124,3 +124,9 @@ somente quando implementado e testado. Ver `ROADMAP.md`.
 - Escopo: jogador com membros ligados ao corpo + detalhe (ombreiras, solas, fivela/botoes, aba da mochila), mesma paleta e contrato; `player.gd` intocado. Arvores e travamento ao jogar pendentes por ordem do responsavel.
 - Testes: Blender 14s exit 0 (T0=1797035963); composicao 0s exit 0; import exit 0 (3s); smoke 62/62 exit 0 (6s); --shot exit 0 (9s); --motion exit 0 (15s, 89 frames); grep error|warning = 0 nas saidas observadas. Sem playtest humano/video — por isso SEM tag nova. Tags v0.1.0..v0.5.0 preservadas.
 - Limitacoes: Fase 2 parcial; travamento nao diagnosticado (causa nao localizada); `--perf` nao rodado.
+
+## Farfalho-ancora 3D — sem tag nova (lote parcial)
+- Data: 2026-12-11 · Branch: `prototype-3d` · Commit: o que encerra esta entrada (ver git log).
+- Escopo: Farfalho-ancora 3D autoral rigado (4 clipes esqueleticos) integrado com fallback ao modelo legado; DEC-012 restaurada a direcao 3D na entrega anterior. Humanoides e demais assets na regua: pendentes.
+- Testes: Blender 4s exit 0; GLB por JSON (anims/skins); import exit 0 (5s); smoke 3D 40/40 exit 0 (7s); --shot exit 0 (10s) inspecionado (criatura fora do enquadramento). Sem playtest humano — por isso SEM tag nova. Tags v0.1.0..v0.5.0 preservadas.
+- Limitacoes: ancora nao visto em close no jogo; playback nao confirmado em movimento; CharacterRig procedural nos humanoides intocado.

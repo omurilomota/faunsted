@@ -105,3 +105,8 @@ Datas ISO; horário America/Sao_Paulo.
 - Responsavel colou diagnostico externo contra a trava 2D. Conferido no repo: DEC-008 trava 2D, DEC-011 registra reconfirmacao anterior, slice 3D preservado em v0.5.0; farfalho.gd/character_rig.gd confirmam animacao procedural sem clipes (diagnostico de producao procede; afirmacao de decisao unilateral nao esta provada no repo).
 - Perguntas com opcoes: "Voltar ao 3D" + "Farfalho-ancora 3D". Registrado DEC-012 (revoga DEC-008/011 sem apagar historico) e README invertido. prototype-2d/ preservado como historico, sem apagar nada.
 - Proxima acao unica: validar a base 3D (smoke/shot da raiz) e modelar o Farfalho-ancora 3D autoral com rig + animacao esqueletica; trocar o bob procedural so com clipe presente e fallback.
+
+## 2026-12-11 — Farfalho-ancora 3D entregue (DEC-012)
+- Depois da DEC-012: gerador novo `build_farfalho_3d_anchor.py` com rig (10 ossos) + 4 clipes esqueleticos, flat shading, paleta do slice 3D. Dois erros de exportacao medidos e corrigidos (malha em osso sem skin; acoes sem fake user sumiam) — forma final no gerador, reproduzivel em 4s.
+- Integracao com fallback: `farfalho.gd` usa o ancora so com AnimationPlayer+clipes; senao volta ao modelo legado + bob/squash. Validacao: Blender 4s exit 0; GLB conferido por JSON; import 5s; smoke 40/40 em 7s (apos corrigir var duplicada `moving`); shot 10s inspecionado — criatura fora do enquadramento, leitura em jogo nao verificada (preview Blender sim).
+- Proxima acao unica: ver o ancora em jogo (capturar a criatura em close) antes de declarar a regua aprovada; depois humanoides com rig/clipes.

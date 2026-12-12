@@ -10,6 +10,7 @@ const FERN := preload("res://assets/models/nature/fern.glb")
 const BUSH := preload("res://assets/models/nature/bush.glb")
 const AXE := preload("res://assets/models/tools/axe.glb")
 const FARFALHO := preload("res://assets/models/creatures/farfalho.glb")
+const FARFALHO_ANCHOR := preload("res://assets/models/creatures/farfalho_anchor.glb")
 const CABIN := preload("res://assets/models/buildings/cabin.glb")
 const WELL := preload("res://assets/models/plaza/well.glb")
 const BENCH := preload("res://assets/models/plaza/bench.glb")
@@ -23,7 +24,7 @@ static func _ensure_ready() -> void:
 	if _prepared:
 		return
 	_prepared = true
-	for packed in [TREE, ROCK, FERN, BUSH, AXE, FARFALHO, CABIN, WELL, BENCH, LAMP_POST, NOTICE_BOARD]:
+	for packed in [TREE, ROCK, FERN, BUSH, AXE, FARFALHO, FARFALHO_ANCHOR, CABIN, WELL, BENCH, LAMP_POST, NOTICE_BOARD]:
 		var probe: Node = packed.instantiate()
 		_fix_materials(probe)
 		probe.free()
@@ -96,6 +97,15 @@ static func farfalho() -> Node3D:
 	_ensure_ready()
 	var node: Node3D = FARFALHO.instantiate()
 	node.name = "FarfalhoModel"
+	return node
+
+
+## DEC-012 anchor (rigged, 4 skeletal clips). Callers must check for the
+## AnimationPlayer/clips and fall back to farfalho() when absent.
+static func farfalho_anchor() -> Node3D:
+	_ensure_ready()
+	var node: Node3D = FARFALHO_ANCHOR.instantiate()
+	node.name = "FarfalhoAnchor"
 	return node
 
 

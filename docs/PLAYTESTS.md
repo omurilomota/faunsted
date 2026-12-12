@@ -58,3 +58,7 @@
 ## Jogador corrigido — membros ligados (revisao por frames, nao playtest humano)
 - Tempo humano jogado: 0. Evidencia: harness --shot/--motion (frames sequenciais, nao video/playback validado).
 - Frames inspecionados: shot_01_acampamento.png, motion walk_down/f05.png, walk_up/f05.png, idle/f03.png e crop ampliado temporario (apagado). Leitura: bracos/pernas encostados no tronco, sem separacao visivel; peito creme/calca marrom/botas legiveis. Frames nao provam fluidez nem sensacao de jogo.
+
+## Farfalho-ancora 3D (revisao por frames/preview, nao playtest humano)
+- Tempo humano jogado: 0. Evidencia: preview Blender do ancora (frente: nucleo emissivo, olhos com glint, bochechas, pes, orelhas) + shot 3D do jogo (criatura fora do enquadramento; jogador/paisagem/prompt legiveis).
+- Nao verificado: clipes em movimento no jogo (walk/interact/tired), escala percebida em close, quao bem o flat shading le na cena real. Frames nao sao video nem playtest.

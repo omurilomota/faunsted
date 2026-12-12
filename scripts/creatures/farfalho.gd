@@ -3,6 +3,8 @@ extends CharacterBody3D
 ## The Farfalho: a mossy, curious creature that watches before it trusts.
 ## Independent behaviour (wander, watch, approach, rest, sleep) and a taming
 ## loop based on food, patience and proximity.
+## Animation: when the rigged anchor model (DEC-012) is present, skeletal
+## clips drive the body; otherwise the legacy bob/squash runs as fallback.
 
 enum State { WANDER, WATCH, APPROACH, EAT, FOLLOW, REST, SLEEP }
 
@@ -17,6 +19,8 @@ var player: Player3D
 var _model: Node3D
 var _body: Node3D
 var _core: MeshInstance3D
+var _anim: AnimationPlayer
+var _clip := ""
 var _light: OmniLight3D
 var _interact: CreatureInteractable
 var _target := Vector3.ZERO
@@ -54,9 +58,17 @@ func _ready() -> void:
 		_body = Node3D.new()
 		_body.name = "Body"
 		_model.add_child(_body)
-		var visual := AssetLibrary.farfalho()
-		visual.scale = Vector3.ONE * 0.78
-		_body.add_child(visual)
+		var visual := AssetLibrary.farfalho_anchor()
+		var player_node := visual.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		if player_node != null and player_node.has_animation("idle"):
+			_anim = player_node
+			visual.scale = Vector3.ONE * 0.78
+			_body.add_child(visual)
+		else:
+			visual.queue_free()
+			visual = AssetLibrary.farfalho()
+			visual.scale = Vector3.ONE * 0.78
+			_body.add_child(visual)
 		_light = OmniLight3D.new()
 		_light.name = "CoreLight"
 		_light.position = Vector3(0, 0.3, -0.26)
@@ -241,6 +253,19 @@ func _animate(delta: float, player_distance: float) -> void:
 		_light.light_energy = 0.55 + sin(_state_time * 2.6) * 0.12
 	if player_distance < 4.0 and state != State.SLEEP:
 		_face(to_player_direction())
+	if _anim == null:
+		return
+	var is_moving := Vector2(velocity.x, velocity.z).length() > 0.2
+	var want := "idle"
+	if state == State.EAT:
+		want = "interact"
+	elif state == State.SLEEP or state == State.REST:
+		want = "tired"
+	elif is_moving:
+		want = "walk"
+	if want != _clip and _anim.has_animation(want):
+		_clip = want
+		_anim.play(want)
 
 
 func _pick_wander_target() -> void:
