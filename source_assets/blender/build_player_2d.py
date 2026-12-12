@@ -61,9 +61,11 @@ def build_player_2d():
     blib.reset_scene()
     coat = blib.make_material("PlayerCoat", srgb("#2E4A33"), roughness=0.9)
     coat_dark = blib.make_material("PlayerCoatDark", srgb("#16261D"), roughness=0.95)
+    pants = blib.make_material("PlayerPants", srgb("#5C4028"), roughness=0.95)
     skin = blib.make_material("PlayerSkin", srgb("#D9D9A8"), roughness=0.7)
     hair_m = blib.make_material("PlayerHair", srgb("#16261D"), roughness=0.95)
     scarf_m = blib.make_material("PlayerScarf", srgb("#F2B761"), roughness=0.8)
+    shirt_m = blib.make_material("PlayerShirt", srgb("#D9D9A8"), roughness=0.85)
     wood_m = blib.make_material("PlayerWood", srgb("#7A5C3E"), roughness=0.9)
     wood_light = blib.make_material("PlayerWoodLight", srgb("#9A7350"), roughness=0.9)
     eye_m = blib.make_material("PlayerEye", srgb("#16261D"), roughness=0.3)
@@ -75,81 +77,100 @@ def build_player_2d():
     bpy.context.scene.collection.objects.link(root)
     parts = {"root": root}
 
-    # Legs + boots: pivot at the hip so walk can swing them.
+    # Legs + boots: pivot at the hip so walk can swing them. Wider stance,
+    # thicker legs and bigger boots so the walk reads at game size.
     for side, label in ((-1.0, "L"), (1.0, "R")):
-        hip = Vector((side * 0.11, 0.0, 0.56))
+        hip = Vector((side * 0.14, 0.0, 0.56))
         leg = blib.add_tube("Leg" + label,
-                            [Vector((side * 0.11, 0.0, 0.54)),
-                             Vector((side * 0.11, 0.0, 0.10))],
-                            [0.075, 0.06], coat_dark, sides=8)
+                            [Vector((side * 0.14, 0.0, 0.54)),
+                             Vector((side * 0.15, 0.0, 0.10))],
+                            [0.095, 0.075], pants, sides=8)
         set_pivot(leg, hip)
         reparent(leg, root)
         parts["leg_" + label] = leg
 
-        boot = blib.add_blob("Boot" + label, (side * 0.11, -0.04, 0.07), 0.09,
-                             wood_m, subdiv=2, scale=(0.85, 1.35, 0.65))
+        boot = blib.add_blob("Boot" + label, (side * 0.15, -0.06, 0.07), 0.11,
+                             wood_m, subdiv=2, scale=(0.95, 1.5, 0.7))
         set_pivot(boot, hip)
         reparent(boot, root)
         parts["boot_" + label] = boot
 
-        # Arms + hands: pivot at the shoulder.
-        shoulder = Vector((side * 0.33, 0.0, 1.14))
+        # Arms + hands: pivot at the shoulder, held slightly away from the
+        # torso so the sleeves separate from the body in the front view.
+        shoulder = Vector((side * 0.36, 0.0, 1.16))
         arm = blib.add_tube("Arm" + label,
-                            [Vector((side * 0.33, 0.0, 1.12)),
-                             Vector((side * 0.38, 0.0, 0.84))],
-                            [0.07, 0.055], coat, sides=8)
+                            [Vector((side * 0.36, 0.0, 1.14)),
+                             Vector((side * 0.44, 0.0, 0.84))],
+                            [0.085, 0.065], coat, sides=8)
         set_pivot(arm, shoulder)
         reparent(arm, root)
         parts["arm_" + label] = arm
 
-        hand = blib.add_blob("Hand" + label, (side * 0.39, 0.0, 0.80), 0.065,
+        hand = blib.add_blob("Hand" + label, (side * 0.46, 0.0, 0.80), 0.08,
                              skin, subdiv=2, scale=(1.0, 1.0, 1.0), smooth=True)
         set_pivot(hand, shoulder)
         reparent(hand, root)
         parts["hand_" + label] = hand
 
     torso = blib.add_blob("Torso", (0, 0, 0.98), 0.30, coat, subdiv=3,
-                          scale=(1.08, 0.74, 1.12), noise=0.01, seed=11)
+                          scale=(1.02, 0.68, 1.12), noise=0.01, seed=11)
     reparent(torso, root)
     parts["torso"] = torso
 
+    # Cream shirt front: a light chest panel so the front view does not
+    # read as one dark-green mass.
+    chest = blib.add_blob("ShirtFront", (0, -0.20, 1.04), 0.20, shirt_m,
+                          subdiv=2, scale=(1.05, 0.55, 1.25), smooth=True)
+    reparent(chest, root)
+    parts["shirt_front"] = chest
+
     belt = blib.add_blob("Belt", (0, 0, 0.74), 0.28, wood_m, subdiv=2,
-                         scale=(1.08, 0.78, 0.38), smooth=True)
+                         scale=(1.05, 0.78, 0.38), smooth=True)
     reparent(belt, root)
     parts["belt"] = belt
 
-    scarf = blib.add_blob("Scarf", (0, 0, 1.26), 0.20, scarf_m, subdiv=2,
-                          scale=(1.15, 0.95, 0.42), smooth=True)
+    scarf = blib.add_blob("Scarf", (0, 0, 1.28), 0.21, scarf_m, subdiv=2,
+                          scale=(1.18, 0.95, 0.44), smooth=True)
     reparent(scarf, root)
     parts["scarf"] = scarf
 
-    # Backpack: reads from behind and in profile (direction cue).
-    pack = blib.add_blob("Backpack", (0, 0.26, 1.02), 0.22, wood_light,
-                         subdiv=2, scale=(1.0, 0.5, 1.15), noise=0.02, seed=12)
+    # Backpack: reads from behind and in profile (direction cue). Bigger
+    # and pushed back so the up/side views keep a clear mass.
+    pack = blib.add_blob("Backpack", (0, 0.28, 1.02), 0.25, wood_light,
+                         subdiv=2, scale=(1.05, 0.55, 1.2), noise=0.02, seed=12)
     reparent(pack, root)
     parts["backpack"] = pack
 
     # Hanging lantern on the right hip (the amber dot of the old SVG).
-    lamp = blib.add_blob("Lantern", (0.36, -0.10, 0.82), 0.07, lamp_m,
+    lamp = blib.add_blob("Lantern", (0.42, -0.12, 0.82), 0.085, lamp_m,
                          subdiv=2, scale=(1.0, 1.0, 1.15), smooth=True)
     reparent(lamp, root)
     parts["lantern"] = lamp
 
-    head = blib.add_blob("Head", (0, 0, 1.48), 0.24, skin, subdiv=3,
-                         scale=(0.95, 0.9, 1.05), smooth=True)
+    # Bigger head at the top of the frame: at game scale the face is the
+    # identity cue, so it grows relative to the torso (anchor proportions).
+    head = blib.add_blob("Head", (0, 0, 1.52), 0.27, skin, subdiv=3,
+                         scale=(0.98, 0.92, 1.06), smooth=True)
     reparent(head, root)
     parts["head"] = head
 
     # Hair cap pushed back (+Y) so the face stays visible from the front.
-    hair = blib.add_blob("Hair", (0, 0.05, 1.58), 0.25, hair_m, subdiv=2,
-                         scale=(0.98, 0.92, 0.78), noise=0.03, seed=13)
+    hair = blib.add_blob("Hair", (0, 0.05, 1.63), 0.28, hair_m, subdiv=2,
+                         scale=(1.0, 0.94, 0.8), noise=0.03, seed=13)
     reparent(hair, root)
     parts["hair"] = hair
 
+    # Hair tuft: small dark peak that keeps the head from reading as a
+    # plain ball in profile and from behind.
+    tuft = blib.add_blob("HairTuft", (0.02, 0.06, 1.82), 0.09, hair_m,
+                         subdiv=2, scale=(0.9, 0.9, 1.15), smooth=True)
+    reparent(tuft, root)
+    parts["hair_tuft"] = tuft
+
     for side, label in ((-1.0, "L"), (1.0, "R")):
-        center = Vector((side * 0.09, -0.20, 1.48))
-        eye = blib.add_blob("Eye" + label, tuple(center), 0.030, eye_m,
-                            subdiv=2, scale=(1.0, 0.7, 1.25), smooth=True)
+        center = Vector((side * 0.10, -0.23, 1.52))
+        eye = blib.add_blob("Eye" + label, tuple(center), 0.038, eye_m,
+                            subdiv=2, scale=(1.0, 0.7, 1.3), smooth=True)
         reparent(eye, root)
         parts["eye_" + label] = eye
 

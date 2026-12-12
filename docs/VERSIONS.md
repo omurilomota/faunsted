@@ -112,3 +112,9 @@ somente quando implementado e testado. Ver `ROADMAP.md`.
 - Escopo: acampamento e construcoes renderizados (tent/logs/campfire/flame/workbench/nest) integrados com fallback SVG. Tileset/chao e NPCs Nara/Ivo/Tala seguem para lotes seguintes.
 - Testes: import exit 0 (4s); smoke 62/62 exit 0 (6s); --shot exit 0 (9s) inspecionado; --motion exit 0 (14s) frames inspecionados; grep error|warning = 0 nas saidas observadas. Sem playtest humano/video/save-load/audio/UI final — por isso SEM tag nova. Tags v0.1.0..v0.5.0 preservadas.
 - Limitacoes: Fase 2 continua parcial; flame_orange #D95F26 fora da paleta 16 (desvio de legibilidade registrado); --perf nao rodado.
+
+## Jogador ancora — sem tag nova (lote parcial)
+- Data: 2026-12-11 · Branch: `prototype-3d` · Commit: o que encerra esta entrada (ver git log).
+- Escopo: jogador refeito como ancora visual no padrao do piloto (proporcao, paleta fechada, sheets regeneradas), sem criar NPCs nem tileset. Direcao 2D reconfirmada na DEC-011 (commit anterior b161f0e).
+- Testes: Blender 15s exit 0; composicao 0s exit 0; import exit 0 (3s); smoke 62/62 exit 0 (6s); --shot exit 0 (9s) inspecionado; --motion exit 0 (14s) frames inspecionados; grep error|warning = 0 nas saidas observadas. Sem playtest humano/video/save-load/audio/UI final — por isso SEM tag nova. Tags v0.1.0..v0.5.0 preservadas.
+- Limitacoes: Fase 2 continua parcial (tileset/chao e NPCs pendentes); rosto pequeno em tamanho de jogo permanece ressalva visual; --perf nao rodado.

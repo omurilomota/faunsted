@@ -50,3 +50,7 @@
 ## 2026-12-11 — Fase 2 lote 2 (revisao por frames, nao playtest humano)
 - Tempo humano jogado: 0. Nenhuma sessao humana de jogo; evidencia visual apenas do harness (--shot/--motion com frames sequenciais inspecionados; nao e video/playback validado).
 - Frames inspecionados no lote 2: shot_01_acampamento.png, shot_04_construir.png, crop ampliado temporario do acampamento (apagado apos inspecao), motion walk_down/f05.png. Leitura: tenda triangular legivel, chama laranja em escala correta sobre a fogueira, bancada/ninho legiveis; patch claro no flanco da tenda e ponto de refinamento futuro.
+
+## 2026-12-11 — Jogador ancora (revisao por frames, nao playtest humano)
+- Tempo humano jogado: 0. Nenhuma sessao humana; evidencia visual apenas do harness (--shot/--motion com frames sequenciais inspecionados; nao e video/playback validado).
+- Frames inspecionados: sheets novas player_idle/player_walk em tamanho real, shot_01_acampamento.png, crop ampliado temporario do jogador no shot (apagado apos inspecao) e motion walk_down/f05.png. Leitura: jogador mais distinguivel (peito creme, calca marrom, botas, cabeca maior); rosto continua pequeno em tamanho de jogo, ressalva registrada para refinamento futuro.
